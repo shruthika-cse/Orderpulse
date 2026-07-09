@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderPulse — Order View</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--p1:#a855f7;--p2:#ec4899;--p3:#06b6d4;--p4:#10b981;--p5:#f59e0b;--p6:#f43f5e;
+--border:rgba(168,85,247,0.18);
+--text:#ffffff;--text2:#d0d0f0;--text3:#8888bb;
+}
+html,body{height:100%;font-family:'Space Grotesk',sans-serif;color:var(--text);overflow:hidden;background:#04040a}
+.tunnel-wrap{position:fixed;inset:0;z-index:0;overflow:hidden}
+.tunnel-img{position:absolute;inset:-5%;width:110%;height:110%;background:url('/static/bg.jpg') center center / cover no-repeat;animation:tunnelZoom 14s ease-in-out infinite alternate;transform-origin:center center}
+@keyframes tunnelZoom{0%{transform:scale(1.0);filter:brightness(0.55) saturate(1.6) contrast(1.15)}50%{transform:scale(1.15);filter:brightness(0.65) saturate(2.0) contrast(1.2) hue-rotate(6deg)}100%{transform:scale(1.08);filter:brightness(0.6) saturate(1.8) contrast(1.18) hue-rotate(-4deg)}}
+.tunnel-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(4,4,10,0.6) 0%,rgba(4,4,10,0.05) 25%,rgba(4,4,10,0.05) 75%,rgba(4,4,10,0.6) 100%),linear-gradient(to bottom,rgba(4,4,10,0.5) 0%,rgba(4,4,10,0.0) 15%,rgba(4,4,10,0.0) 85%,rgba(4,4,10,0.6) 100%)}
+.tunnel-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.03) 3px,rgba(0,0,0,0.03) 4px);pointer-events:none}
+.app{display:flex;height:100vh;position:relative;z-index:2}
+.sidebar{width:220px;min-width:220px;background:rgba(4,4,10,0.75);border-right:1px solid var(--border);backdrop-filter:blur(50px);display:flex;flex-direction:column;padding:20px 0;position:relative;overflow:hidden;animation:sideIn 0.7s cubic-bezier(0.22,1,0.36,1) 0.5s both}
+@keyframes sideIn{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:300%;background:linear-gradient(180deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:borderScroll 4s linear infinite}
+@keyframes borderScroll{from{transform:translateY(-66%)}to{transform:translateY(0%)}}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 16px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.sb-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:17px;position:relative}
+.sb-mark::after{content:'';position:absolute;inset:-2px;border-radius:11px;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(10px);animation:markGlow 3s ease-in-out infinite alternate}
+@keyframes markGlow{from{opacity:0.3}to{opacity:0.8}}
+.sb-name{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;background:linear-gradient(90deg,#fff,var(--p1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 16px;margin-bottom:5px;margin-top:8px}
+.nav{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:1px 8px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all 0.25s;position:relative;text-decoration:none;overflow:hidden}
+.nav::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--p1),var(--p2));opacity:0;transition:opacity 0.25s;border-radius:9px}
+.nav:hover{color:#fff}.nav:hover::before{opacity:0.15}
+.nav.on{color:#fff}.nav.on::before{opacity:0.2}
+.nav.on::after{content:'';position:absolute;left:0;top:20%;height:60%;width:2.5px;background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:0 3px 3px 0}
+.nav-i{font-size:15px;width:20px;text-align:center;position:relative;z-index:1}
+.nav span{position:relative;z-index:1}
+.sb-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;background:rgba(4,4,10,0.75);backdrop-filter:blur(50px);border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;position:relative;overflow:hidden}
+.top::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:topBorder 3s linear infinite;background-size:200%}
+@keyframes topBorder{from{background-position:0%}to{background-position:200%}}
+.top-left{display:flex;align-items:center;gap:12px}
+.back-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9px;background:rgba(255,255,255,0.07);border:1px solid var(--border);color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.back-btn:hover{background:rgba(168,85,247,0.15);border-color:rgba(168,85,247,0.5);color:#fff}
+.top-title{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:#fff}
+.abtn{display:flex;align-items:center;gap:7px;padding:8px 18px;border-radius:9px;border:none;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--p1),var(--p2));transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 24px rgba(168,85,247,0.45);position:relative;overflow:hidden}
+.abtn::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);transform:skewX(-20deg);animation:sh 3s ease-in-out infinite}
+@keyframes sh{0%,60%,100%{left:-100%}30%{left:140%}}
+.abtn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(168,85,247,0.65)}
+.content{flex:1;overflow-y:auto;padding:22px 26px}
+.content::-webkit-scrollbar{width:3px}
+.content::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.4);border-radius:3px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.card{background:rgba(8,8,20,0.85);border:1px solid var(--border);border-radius:16px;padding:20px;backdrop-filter:blur(40px);position:relative;overflow:hidden;animation:fadeUp 0.5s ease both}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px}
+.c1::before{background:linear-gradient(90deg,var(--p1),var(--p2))}
+.c2::before{background:linear-gradient(90deg,var(--p3),var(--p1))}
+.c3::before{background:linear-gradient(90deg,var(--p4),var(--p3))}
+.c4::before{background:linear-gradient(90deg,var(--p5),var(--p2))}
+.c5::before{background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p1));animation:ba 3s linear infinite;background-size:200%}
+@keyframes ba{from{background-position:0%}to{background-position:200%}}
+.card-title{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.row-full{margin-bottom:14px}
+.oh-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.oh-id{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--p1)}
+.oh-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:100px;font-size:12px;font-weight:700}
+.oh-badge .d{width:6px;height:6px;border-radius:50%}
+.b-ok{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);color:#4ade80}.b-ok .d{background:#4ade80}
+.b-risk{background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);color:#fbbf24}.b-risk .d{background:#fbbf24;animation:bk 1.2s infinite}
+.b-delay{background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.35);color:#f87171}.b-delay .d{background:#f87171;animation:bk 0.7s infinite}
+.b-delivered{background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.35);color:#22d3ee}.b-delivered .d{background:#22d3ee}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:0.2}}
+.oh-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oh-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.oh-val{font-size:13px;font-weight:600;color:#fff}
+.notes-box{background:rgba(168,85,247,0.08);border-radius:10px;padding:12px;font-size:13px;color:var(--text2);border-left:3px solid var(--p1);line-height:1.6;margin-top:12px}
+.cc-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+.cc-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cc-item{display:flex;align-items:flex-start;gap:8px}
+.cc-icon{width:28px;height:28px;border-radius:8px;background:rgba(168,85,247,0.15);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:1px solid rgba(168,85,247,0.2)}
+.cc-label{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.cc-val{font-size:12px;color:var(--text2);font-weight:500;line-height:1.4}
+.stat-box{background:rgba(8,8,20,0.9);border-radius:14px;padding:18px 14px;text-align:center;transition:all 0.25s;animation:fadeUp 0.5s ease both}
+.stat-box:hover{transform:translateY(-4px)}
+.sb1{border:1px solid rgba(168,85,247,0.4)}.sb1:hover{box-shadow:0 12px 40px rgba(168,85,247,0.25)}
+.sb2{border:1px solid rgba(6,182,212,0.4)}.sb2:hover{box-shadow:0 12px 40px rgba(6,182,212,0.25)}
+.sb3{border:1px solid rgba(16,185,129,0.4)}.sb3:hover{box-shadow:0 12px 40px rgba(16,185,129,0.25)}
+.stat-icon{font-size:26px;margin-bottom:10px;display:block}
+.stat-val{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;line-height:1;margin-bottom:6px}
+.sb1 .stat-val{color:#c084fc}.sb2 .stat-val{color:#22d3ee}.sb3 .stat-val{color:#4ade80}
+.stat-label{font-size:12px;color:var(--text2);font-weight:600}
+.stat-sub{font-size:10px;color:var(--text3);margin-top:3px}
+.fp-pct{font-family:'Space Mono',monospace;font-size:12px;color:var(--p1);text-align:right;margin-bottom:5px;font-weight:700}
+.fp-track{height:7px;background:rgba(255,255,255,0.07);border-radius:7px;overflow:hidden;margin-bottom:10px}
+.fp-fill{height:100%;border-radius:7px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1);position:relative}
+.fp-fill::after{content:'';position:absolute;top:0;right:0;width:12px;height:100%;background:rgba(255,255,255,0.6);border-radius:50%;filter:blur(3px)}
+.fp-steps{display:flex;justify-content:space-between;margin-bottom:8px}
+.fp-step{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fp-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.1)}
+.fp-dot.done{background:var(--p3)}.fp-dot.active{background:var(--p1);animation:dp 2s infinite}
+@keyframes dp{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,0.4)}50%{box-shadow:0 0 0 6px rgba(168,85,247,0)}}
+.fp-name{font-size:9px;color:var(--text3);text-align:center;max-width:52px;line-height:1.3;font-weight:600}
+.tl-wrap{position:relative;padding-left:26px;margin-top:16px}
+.tl-wrap::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--p1),var(--p2),var(--p3),rgba(168,85,247,0.08))}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-item:last-child{margin-bottom:0}
+.tl-dot{position:absolute;left:-20px;top:2px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;border:2px solid}
+.tl-dot.done{background:rgba(16,185,129,0.25);border-color:#4ade80;color:#4ade80}
+.tl-dot.active{background:rgba(168,85,247,0.25);border-color:var(--p1);color:var(--p1);animation:dp 2s ease-in-out infinite}
+.tl-dot.pending{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12);color:rgba(255,255,255,0.2)}
+.tl-stage{font-size:12px;font-weight:700;color:#fff;margin-bottom:2px}
+.tl-stage.pend{color:var(--text3)}
+.tl-desc{font-size:11px;color:var(--text2)}
+.tl-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:100px;margin-top:3px;font-weight:600}
+.tl-badge.done-b{background:rgba(16,185,129,0.15);color:#4ade80}
+.tl-badge.active-b{background:rgba(168,85,247,0.15);color:var(--p1)}
+.tl-badge.pend-b{background:rgba(255,255,255,0.05);color:var(--text3)}
+.chart-h180{position:relative;height:180px}
+.chart-h150{position:relative;height:150px}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.insight-chip{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 12px;border-left:3px solid}
+.insight-chip-icon{font-size:16px;margin-bottom:5px}
+.insight-chip-text{font-size:11px;color:var(--text2);line-height:1.5;font-weight:500}
+.chat-wrap{display:flex;flex-direction:column;height:420px}
+.chat-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.chat-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;flex-shrink:0}
+.chat-avatar::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(8px);animation:markGlow 3s ease-in-out infinite alternate}
+.chat-name{font-size:13px;font-weight:700;color:#fff}
+.chat-status{font-size:11px;color:var(--p4);display:flex;align-items:center;gap:4px}
+.chat-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--p4);display:inline-block}
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;margin-bottom:14px}
+.chat-messages::-webkit-scrollbar{width:2px}
+.chat-messages::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.3);border-radius:2px}
+.msg{display:flex;gap:8px;animation:fadeUp 0.3s ease}
+.msg.bot{flex-direction:row}
+.msg.user{flex-direction:row-reverse}
+.msg-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px}
+.msg.bot .msg-avatar{background:linear-gradient(135deg,var(--p1),var(--p2))}
+.msg.user .msg-avatar{background:rgba(255,255,255,0.08);border:1px solid var(--border)}
+.msg-bubble{max-width:78%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.6}
+.msg.bot .msg-bubble{background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.18);color:var(--text2);border-bottom-left-radius:4px}
+.msg.user .msg-bubble{background:linear-gradient(135deg,rgba(168,85,247,0.25),rgba(236,72,153,0.2));border:1px solid rgba(168,85,247,0.25);color:#fff;border-bottom-right-radius:4px}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 14px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.15);border-radius:14px;border-bottom-left-radius:4px;width:fit-content}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--p1);animation:ldot 1.2s ease-in-out infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes ldot{0%,100%{transform:scale(0.5);opacity:0.4}50%{transform:scale(1);opacity:1}}
+.chat-input-wrap{display:flex;gap:10px}
+.chat-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;padding:11px 16px;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:13px;outline:none;transition:all 0.25s}
+.chat-input:focus{border-color:rgba(168,85,247,0.6);box-shadow:0 0 0 3px rgba(168,85,247,0.08);background:rgba(168,85,247,0.05)}
+.chat-input::placeholder{color:var(--text3)}
+.send-btn{width:42px;height:42px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0}
+.send-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(168,85,247,0.5)}
+.quick-btns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.qbtn{padding:5px 12px;border-radius:100px;border:1px solid rgba(168,85,247,0.25);background:rgba(168,85,247,0.07);color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.qbtn:hover{background:rgba(168,85,247,0.15);border-color:rgba(168,85,247,0.4);color:#fff}
+</style>
+</head>
+<body>
+<div class="tunnel-wrap"><div class="tunnel-img"></div><div class="tunnel-overlay"></div><div class="tunnel-scan"></div></div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="sb-mark">⚡</div><span class="sb-name">OrderPulse</span></div>
+    <div class="sb-sec">Main</div>
+    <a class="nav" onclick="window.location.href='/'"><span class="nav-i">📊</span><span>Dashboard</span></a>
+    <a class="nav" onclick="window.location.href='/add-order'"><span class="nav-i">➕</span><span>Add Order</span></a>
+    <a class="nav on"><span class="nav-i">📦</span><span>Order View</span></a>
+    <a class="nav"><span class="nav-i">📈</span><span>Reports</span></a>
+    <div class="sb-sec">Intelligence</div>
+    <a class="nav"><span class="nav-i">🤖</span><span>OrderBot AI</span></a>
+    <a class="nav"><span class="nav-i">🔔</span><span>Alerts</span></a>
+    <div class="sb-foot">
+      <a class="nav"><span class="nav-i">⚙️</span><span>Settings</span></a>
+      <a class="nav"><span class="nav-i">🚪</span><span>Log out</span></a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div class="top-left">
+        <button class="back-btn" onclick="window.location.href='/'">← Back</button>
+        <span class="top-title" id="top-title">Loading...</span>
+      </div>
+      <button class="abtn" onclick="window.location.href='/'">📊 Dashboard</button>
+    </div>
+    <div class="content">
+      <div class="row2">
+        <div class="card c1" style="animation-delay:0.05s">
+          <div class="oh-top">
+            <div class="oh-id" id="oh-id">—</div>
+            <div class="oh-badge b-ok" id="oh-badge"><span class="d"></span><span id="oh-status">—</span></div>
+          </div>
+          <div class="oh-grid">
+            <div><div class="oh-label">Product</div><div class="oh-val" id="oh-product">—</div></div>
+            <div><div class="oh-label">Brand</div><div class="oh-val" id="oh-brand">—</div></div>
+            <div><div class="oh-label">Order Date</div><div class="oh-val" id="oh-date">—</div></div>
+            <div><div class="oh-label">Est. Delivery</div><div class="oh-val" id="oh-delivery">—</div></div>
+            <div><div class="oh-label">Priority</div><div class="oh-val" id="oh-priority">—</div></div>
+            <div><div class="oh-label">Stage</div><div class="oh-val" id="oh-stage">—</div></div>
+          </div>
+          <div id="notes-wrap" style="display:none">
+            <div class="oh-label" style="margin-bottom:4px;margin-top:12px">Notes</div>
+            <div class="notes-box" id="oh-notes"></div>
+          </div>
+        </div>
+        <div class="card c2" style="animation-delay:0.1s">
+          <div class="card-title"><span>👤</span> Customer Details</div>
+          <div class="cc-head">
+            <div class="cc-avatar" id="cc-avatar">?</div>
+            <div>
+              <div style="font-size:16px;font-weight:700;color:#fff" id="cc-name">—</div>
+              <div style="font-size:11px;color:var(--text3);margin-top:2px">Customer</div>
+            </div>
+          </div>
+          <div class="cc-grid">
+            <div class="cc-item"><div class="cc-icon">📞</div><div><div class="cc-label">Phone</div><div class="cc-val" id="cc-phone">—</div></div></div>
+            <div class="cc-item"><div class="cc-icon">🏪</div><div><div class="cc-label">Brand</div><div class="cc-val" id="cc-brand">—</div></div></div>
+            <div class="cc-item" style="grid-column:1/-1"><div class="cc-icon">📍</div><div><div class="cc-label">Address</div><div class="cc-val" id="cc-address">—</div></div></div>
+            <div class="cc-item" style="grid-column:1/-1"><div class="cc-icon">📅</div><div><div class="cc-label">Order Placed</div><div class="cc-val" id="cc-date">—</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="stat-box sb1" style="animation-delay:0.15s">
+          <span class="stat-icon">⏱️</span>
+          <div class="stat-val" id="an-days">—</div>
+          <div class="stat-label">Days in Transit</div>
+          <div class="stat-sub" id="an-days-sub">Since order placed</div>
+        </div>
+        <div class="stat-box sb2" style="animation-delay:0.2s">
+          <span class="stat-icon">📍</span>
+          <div class="stat-val" id="an-stage">—</div>
+          <div class="stat-label">Current Stage</div>
+          <div class="stat-sub">of 5 stages</div>
+        </div>
+        <div class="stat-box sb3" style="animation-delay:0.25s">
+          <span class="stat-icon">🚀</span>
+          <div class="stat-val" id="an-eta">—</div>
+          <div class="stat-label">Days to Delivery</div>
+          <div class="stat-sub" id="an-eta-sub">Estimated remaining</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="card c3" style="animation-delay:0.3s">
+          <div class="card-title"><span>🗺️</span> Fulfillment Timeline</div>
+          <div class="fp-pct" id="fp-pct">0%</div>
+          <div class="fp-track"><div class="fp-fill" id="fp-fill" style="width:0%"></div></div>
+          <div class="fp-steps" id="fp-steps"></div>
+          <div class="tl-wrap" id="timeline"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card c4" style="animation-delay:0.35s">
+            <div class="card-title"><span>📊</span> Stage Completion</div>
+            <div class="chart-h150"><canvas id="doughnutChart"></canvas></div>
+          </div>
+          <div class="card c1" style="animation-delay:0.4s">
+            <div class="card-title"><span>📈</span> Days Per Stage</div>
+            <div class="chart-h150"><canvas id="barChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+      <div class="row-full">
+        <div class="card c4" style="animation-delay:0.45s">
+          <div class="card-title"><span>🛒</span> Product Market Analysis</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+            <div>
+              <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">📊 Market Scores</div>
+              <div class="chart-h180"><canvas id="radarChart"></canvas></div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">📈 Demand Trend (6 months)</div>
+              <div class="chart-h180"><canvas id="trendChart"></canvas></div>
+            </div>
+          </div>
+          <div class="insight-grid" id="market-insights"></div>
+        </div>
+      </div>
+      <div class="row-full">
+        <div class="card c5" style="animation-delay:0.5s">
+          <div class="chat-wrap">
+            <div class="chat-header">
+              <div class="chat-avatar">🤖</div>
+              <div>
+                <div class="chat-name">OrderBot AI</div>
+                <div class="chat-status">Online · Offline Mode</div>
+              </div>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="quick-btns">
+              <button class="qbtn" onclick="sendQuick('What is the status of this order?')">📦 Order Status</button>
+              <button class="qbtn" onclick="sendQuick('Is this order delayed?')">⚠️ Delay Check</button>
+              <button class="qbtn" onclick="sendQuick('When will it be delivered?')">🚀 Delivery Date</button>
+              <button class="qbtn" onclick="sendQuick('What action should I take?')">✅ Next Action</button>
+              <button class="qbtn" onclick="sendQuick('What is the risk level?')">🎯 Risk Level</button>
+              <button class="qbtn" onclick="sendQuick('Tell me about the customer')">👤 Customer Info</button>
+            </div>
+            <div class="chat-input-wrap">
+              <input class="chat-input" id="chat-input" type="text" placeholder="Ask anything about this order..." onkeydown="if(event.key==='Enter')sendMessage()"/>
+              <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const orderId=parseInt(window.location.pathname.split('/').pop());
+const stages=['Order Placed','Warehouse Packing','Dispatched','Out for Delivery','Delivered'];
+const stageIcons=['📦','🏭','🚚','📍','✅'];
+const stageDescs=['Order received and confirmed in system','Item being located and packed at warehouse','Package handed to delivery partner','Out with delivery agent','Successfully delivered to customer'];
+const daysMap={'Order Placed':5,'Warehouse Packing':4,'Dispatched':3,'Out for Delivery':1,'Delivered':0};
+const acols=[['#a855f7','rgba(168,85,247,0.15)'],['#ec4899','rgba(236,72,153,0.15)'],['#06b6d4','rgba(6,182,212,0.15)'],['#10b981','rgba(16,185,129,0.15)'],['#f59e0b','rgba(245,158,11,0.15)'],['#f43f5e','rgba(244,63,94,0.15)']];
+function getAC(name){let h=0;for(let c of name)h=c.charCodeAt(0)+h*31;return acols[Math.abs(h)%acols.length]}
+function fmtDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function daysSince(d){return Math.max(0,Math.floor((Date.now()-new Date(d||Date.now()))/86400000))}
+let charts={};
+
+function getMarketScores(o){
+  const p=o.product_name.toLowerCase();
+  const b=(o.brand||'').toLowerCase();
+  let demand=65,popularity=60,returnRisk=25,restock=55,price=68;
+  if(b.includes('h&m')||b.includes('hm')){demand=78;popularity=82;returnRisk=22;restock=70;price=75}
+  else if(b.includes('starbucks')){demand=85;popularity=88;returnRisk=8;restock=80;price=72}
+  else if(b.includes('mac')||b.includes('m.a.c')){demand=72;popularity=79;returnRisk=15;restock=65;price=68}
+  else if(b.includes('pottery')){demand=58;popularity=62;returnRisk=18;restock=50;price=60}
+  else if(b.includes('victoria')){demand=74;popularity=76;returnRisk=28;restock=68;price=65}
+  else if(b.includes('bath')){demand=70;popularity=73;returnRisk=12;restock=62;price=70}
+  if(p.includes('dress')||p.includes('shirt')||p.includes('jacket')){demand+=5;returnRisk+=8}
+  if(p.includes('gift')||p.includes('set')||p.includes('bundle')){demand+=8;popularity+=6;returnRisk-=5}
+  if(p.includes('lipstick')||p.includes('makeup')||p.includes('beauty')){popularity+=7;returnRisk-=3}
+  if(p.includes('summer')||p.includes('winter')){demand+=6}
+  if(o.priority==='High'){restock=Math.min(restock+15,100)}
+  if(o.priority==='Low'){restock=Math.max(restock-10,0)}
+  const base=demand-15;
+  const trend=[Math.round(base+Math.random()*8),Math.round(base+5+Math.random()*8),Math.round(base+8+Math.random()*8),Math.round(base+10+Math.random()*8),Math.round(base+12+Math.random()*6),Math.round(demand)];
+  const insights=[];
+  if(demand>=75)insights.push({icon:'📈',label:`High market demand for ${o.brand||'this brand'} — strong seller in GCC`,color:'#a855f7'});
+  else insights.push({icon:'📈',label:`Moderate demand — consistent orders expected this season`,color:'#a855f7'});
+  if(popularity>=75)insights.push({icon:'🏆',label:`Top performing product category in the region`,color:'#ec4899'});
+  else insights.push({icon:'🏆',label:`Stable popularity — regular customer base`,color:'#ec4899'});
+  if(returnRisk<=15)insights.push({icon:'✅',label:`Very low return rate — high customer satisfaction`,color:'#10b981'});
+  else if(returnRisk<=25)insights.push({icon:'✅',label:`Low return risk — product quality is reliable`,color:'#10b981'});
+  else insights.push({icon:'⚠️',label:`Moderate return risk — monitor quality feedback`,color:'#f59e0b'});
+  if(restock>=65)insights.push({icon:'🔄',label:`Restock recommended within 1-2 weeks to meet demand`,color:'#f59e0b'});
+  else insights.push({icon:'🔄',label:`Inventory levels stable — no immediate restock needed`,color:'#06b6d4'});
+  return{demand,popularity,returnRisk,restock,price,trend,insights};
+}
+
+function buildMarketCharts(o){
+  const s=getMarketScores(o);
+  const c1=document.getElementById('radarChart').getContext('2d');
+  if(charts.r)charts.r.destroy();
+  charts.r=new Chart(c1,{type:'radar',data:{labels:['Demand','Popularity','Price Value','Restock\nUrgency','Low Return\nRisk'],datasets:[{data:[s.demand,s.popularity,s.price,s.restock,100-s.returnRisk],borderColor:'#a855f7',backgroundColor:'rgba(168,85,247,0.1)',pointBackgroundColor:['#a855f7','#ec4899','#06b6d4','#10b981','#f59e0b'],pointBorderColor:['#a855f7','#ec4899','#06b6d4','#10b981','#f59e0b'],pointRadius:5,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw}/100`}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.06)'},angleLines:{color:'rgba(255,255,255,0.06)'},pointLabels:{color:'#d0d0f0',font:{size:9}},ticks:{display:false}}},animation:{duration:1200}}});
+  const c2=document.getElementById('trendChart').getContext('2d');
+  if(charts.t)charts.t.destroy();
+  charts.t=new Chart(c2,{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Demand',data:s.trend,backgroundColor:s.trend.map((_,i)=>i===5?'rgba(168,85,247,0.85)':'rgba(168,85,247,0.35)'),borderColor:s.trend.map((_,i)=>i===5?'#a855f7':'rgba(168,85,247,0.5)'),borderWidth:1.5,borderRadius:6},{label:'Popularity',data:s.trend.map(v=>Math.round(v*0.92+Math.random()*5)),backgroundColor:'rgba(236,72,153,0.3)',borderColor:'rgba(236,72,153,0.6)',borderWidth:1.5,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#d0d0f0',font:{size:10},boxWidth:10}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:9}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:9}},min:0,max:100}},animation:{duration:1100}}});
+  document.getElementById('market-insights').innerHTML=s.insights.map(i=>`<div class="insight-chip" style="border-left-color:${i.color}"><div class="insight-chip-icon">${i.icon}</div><div class="insight-chip-text">${i.label}</div></div>`).join('');
+}
+
+function buildOrderCharts(o){
+  const idx=stages.indexOf(o.current_stage);
+  const pct=idx<0?0:Math.round(((idx+1)/stages.length)*100);
+  const c1=document.getElementById('doughnutChart').getContext('2d');
+  if(charts.d)charts.d.destroy();
+  charts.d=new Chart(c1,{type:'doughnut',data:{labels:stages,datasets:[{data:stages.map((_,i)=>i<=idx?1:0.25),backgroundColor:['#a855f7','#ec4899','#06b6d4','#10b981','#f59e0b'].map((c,i)=>i<=idx?c+'cc':c+'18'),borderColor:['#a855f7','#ec4899','#06b6d4','#10b981','#f59e0b'].map((c,i)=>i<=idx?c:'transparent'),borderWidth:2,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}},animation:{duration:1100}}});
+  Chart.register({id:'ct'+Math.random(),afterDraw(chart){
+    if(chart.canvas.id!=='doughnutChart')return;
+    const{ctx,chartArea:{top,bottom,left,right}}=chart;
+    const cx=(left+right)/2,cy=(top+bottom)/2;
+    ctx.save();ctx.font='bold 18px Space Mono';ctx.fillStyle='#c084fc';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(pct+'%',cx,cy-6);ctx.font='10px Space Grotesk';ctx.fillStyle='#8888bb';ctx.fillText('done',cx,cy+9);ctx.restore();
+  }});
+  const c2=document.getElementById('barChart').getContext('2d');
+  if(charts.b)charts.b.destroy();
+  charts.b=new Chart(c2,{type:'bar',data:{labels:stages.map(s=>s.split(' ')[0]),datasets:[{data:[1,2,1,1,0],backgroundColor:stages.map((_,i)=>i===idx?'rgba(168,85,247,0.85)':i<idx?'rgba(16,185,129,0.5)':'rgba(255,255,255,0.05)'),borderColor:stages.map((_,i)=>i===idx?'#a855f7':i<idx?'#10b981':'rgba(255,255,255,0.08)'),borderWidth:1.5,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw} day(s)`}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:9}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:9},stepSize:1},min:0,max:3}},animation:{duration:1000}}});
+}
+
+function getBotResponse(msg,o){
+  const m=msg.toLowerCase();
+  const idx=stages.indexOf(o.current_stage);
+  const d=daysSince(o.created_at);
+  const eta=daysMap[o.current_stage]??0;
+  if(m.includes('status')||m.includes('how is')||m.includes('update')){
+    if(o.status==='On Track')return`✅ Order <b>${o.order_id}</b> is <b>On Track</b>! Currently at <b>${o.current_stage}</b>. Estimated delivery in ~${eta} day(s).`;
+    if(o.status==='Delayed')return`🚨 Order <b>${o.order_id}</b> is <b>Delayed</b>. Stuck at <b>${o.current_stage}</b> for ${d} day(s). Contact warehouse or logistics immediately.`;
+    if(o.status==='At Risk')return`⚠️ Order <b>${o.order_id}</b> is <b>At Risk</b>. ${d} day(s) since order placed. Escalate to operations team soon.`;
+    if(o.status==='Delivered')return`✅ This order has been <b>successfully delivered</b> to ${o.customer_name}. No further action needed.`;
+  }
+  if(m.includes('delay')||m.includes('late')||m.includes('stuck')){
+    if(o.status==='Delayed')return`🚨 Yes, this order is <b>delayed</b> at <b>${o.current_stage}</b> for ${d} day(s). Contact the ${o.current_stage==='Warehouse Packing'?'warehouse team':'logistics team'} immediately. Priority: <b>${o.priority||'Medium'}</b>.`;
+    if(o.status==='At Risk')return`⚠️ Not yet delayed but <b>at risk</b>. Needs to progress from <b>${o.current_stage}</b> soon. Monitor closely.`;
+    return`✅ No delay detected. Order progressing normally through <b>${o.current_stage}</b>.`;
+  }
+  if(m.includes('deliver')||m.includes('when')||m.includes('arrive')||m.includes('reach')){
+    if(o.current_stage==='Delivered')return`✅ Already <b>delivered</b> to <b>${o.customer_name}</b>. No further action needed.`;
+    const est=new Date(new Date(o.created_at||Date.now()).getTime()+(daysMap[o.current_stage]??3)*86400000);
+    return`🚀 Estimated delivery in <b>~${eta} day(s)</b> (around <b>${est.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b>). Currently at Stage ${idx+1} of 5: <b>${o.current_stage}</b>.`;
+  }
+  if(m.includes('action')||m.includes('do')||m.includes('next')||m.includes('recommend')||m.includes('suggest')){
+    const actions={'Order Placed':'Contact the warehouse to confirm receipt and initiate packing immediately.','Warehouse Packing':'Follow up with the warehouse team to expedite packing and dispatch.','Dispatched':'Track with the logistics partner and confirm handover to last-mile delivery.','Out for Delivery':'Contact the delivery agent to confirm delivery window with the customer.','Delivered':'Archive this order and send a customer satisfaction follow-up.'};
+    const urgency=o.status==='Delayed'?'🚨 URGENT: ':o.status==='At Risk'?'⚠️ ':'✅ ';
+    return`${urgency}<b>Recommended Action:</b> ${actions[o.current_stage]||'Monitor the order.'} Priority: <b>${o.priority||'Medium'}</b>.`;
+  }
+  if(m.includes('risk')||m.includes('danger')||m.includes('concern')||m.includes('issue')){
+    if(o.status==='Delayed')return`🔴 <b>HIGH RISK</b> — Order delayed at <b>${o.current_stage}</b>. Escalate immediately to operations management.`;
+    if(o.status==='At Risk')return`🟡 <b>MEDIUM RISK</b> — At risk of delay. ${d} day(s) since placing. Contact the ${o.current_stage==='Warehouse Packing'?'warehouse':'logistics'} team proactively.`;
+    return`🟢 <b>LOW RISK</b> — Order on track with no issues detected.`;
+  }
+  if(m.includes('customer')||m.includes('who')||m.includes('buyer')||m.includes('person')){
+    return`👤 <b>${o.customer_name}</b><br>📞 ${o.customer_phone||'Not provided'}<br>📍 ${o.address||'Not provided'}<br>🏪 ${o.brand||'N/A'}<br>Ordered <b>${o.product_name}</b> — <b>${o.priority||'Medium'}</b> priority.`;
+  }
+  if(m.includes('product')||m.includes('item')){
+    return`📦 <b>${o.product_name}</b><br>🏪 Brand: <b>${o.brand||'N/A'}</b><br>🎯 Priority: <b>${o.priority||'Medium'}</b>${o.notes?`<br>📝 ${o.notes}`:''}`;
+  }
+  if(m.includes('stage')||m.includes('step')||m.includes('progress')||m.includes('where')){
+    return`📍 Stage <b>${idx+1} of 5: ${o.current_stage}</b><br>${stageDescs[idx]||''}<br>Progress: <b>${Math.round(((idx+1)/stages.length)*100)}%</b><br>Next: <b>${stages[idx+1]||'Completed ✅'}</b>`;
+  }
+  if(m.includes('priority')||m.includes('urgent')){
+    const pmap={High:'🔴 HIGH priority — treat with urgency.',Medium:'🟡 MEDIUM priority — handle within normal timeframes.',Low:'🟢 LOW priority — standard processing applies.'};
+    return pmap[o.priority||'Medium'];
+  }
+  if(m.includes('hello')||m.includes('hi')||m.includes('hey')){
+    return`👋 Hello! I'm <b>OrderBot</b> for order <b>${o.order_id}</b>. I can help with status, delivery dates, risk levels and recommended actions. What would you like to know?`;
+  }
+  if(m.includes('help')||m.includes('what can')){
+    return`🤖 I can help with:<br>• 📦 Order status & progress<br>• 🚨 Delay detection & alerts<br>• 🚀 Delivery estimates<br>• ✅ Action recommendations<br>• 👤 Customer details<br>• 📊 Risk assessment<br><br>Just ask anything about this order!`;
+  }
+  return`Analysing order <b>${o.order_id}</b> — currently at <b>${o.current_stage}</b>, status: <b>${o.status}</b>. ${d} day(s) in transit, ~${eta} day(s) to delivery. Ask me about status, delivery, risk or actions!`;
+}
+
+function addMessage(text,type='bot'){
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className=`msg ${type}`;
+  div.innerHTML=`<div class="msg-avatar">${type==='bot'?'🤖':'👤'}</div><div class="msg-bubble">${text}</div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function showTyping(){
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className='msg bot';div.id='typing-indicator';
+  div.innerHTML=`<div class="msg-avatar">🤖</div><div class="typing"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function removeTyping(){const el=document.getElementById('typing-indicator');if(el)el.remove()}
+function sendMessage(){
+  const input=document.getElementById('chat-input');
+  const msg=input.value.trim();
+  if(!msg||!window._order)return;
+  input.value='';addMessage(msg,'user');showTyping();
+  setTimeout(()=>{removeTyping();addMessage(getBotResponse(msg,window._order),'bot');},600+Math.random()*400);
+}
+function sendQuick(msg){document.getElementById('chat-input').value=msg;sendMessage()}
+
+function loadOrder(){
+  fetch(`/order/${orderId}`).then(r=>r.json()).then(o=>{
+    window._order=o;
+    document.getElementById('top-title').textContent=`Order ${o.order_id}`;
+    document.getElementById('oh-id').textContent=o.order_id;
+    document.getElementById('oh-product').textContent=o.product_name||'—';
+    document.getElementById('oh-brand').textContent=o.brand||'N/A';
+    document.getElementById('oh-date').textContent=fmtDate(o.created_at);
+    document.getElementById('oh-priority').textContent=o.priority||'Medium';
+    document.getElementById('oh-stage').textContent=o.current_stage;
+    const days=daysMap[o.current_stage]??3;
+    const est=new Date(new Date(o.created_at||Date.now()).getTime()+days*86400000);
+    document.getElementById('oh-delivery').textContent=o.current_stage==='Delivered'?'✅ Delivered':fmtDate(est);
+    if(o.notes){document.getElementById('notes-wrap').style.display='block';document.getElementById('oh-notes').textContent=o.notes}
+    const badge=document.getElementById('oh-badge');
+    document.getElementById('oh-status').textContent=o.status;
+    badge.className='oh-badge '+(o.status==='On Track'?'b-ok':o.status==='Delayed'?'b-delay':o.status==='At Risk'?'b-risk':'b-delivered');
+    const initials=o.customer_name.split(' ').map(n=>n[0]||'').join('').substring(0,2).toUpperCase();
+    const[color,bg]=getAC(o.customer_name);
+    const av=document.getElementById('cc-avatar');
+    av.textContent=initials;av.style.background=bg;av.style.border=`2px solid ${color}`;av.style.color=color;
+    document.getElementById('cc-name').textContent=o.customer_name;
+    document.getElementById('cc-phone').textContent=o.customer_phone||'Not provided';
+    document.getElementById('cc-address').textContent=o.address||'Not provided';
+    document.getElementById('cc-brand').textContent=o.brand||'—';
+    document.getElementById('cc-date').textContent=fmtDate(o.created_at);
+    const d=daysSince(o.created_at);
+    document.getElementById('an-days').textContent=d;
+    document.getElementById('an-days-sub').textContent=d===0?'Ordered today':d===1?'Since yesterday':`${d} days ago`;
+    const idx=stages.indexOf(o.current_stage);
+    document.getElementById('an-stage').textContent=`${idx+1}/5`;
+    const eta=daysMap[o.current_stage]??0;
+    document.getElementById('an-eta').textContent=o.current_stage==='Delivered'?'✓':eta;
+    document.getElementById('an-eta-sub').textContent=o.current_stage==='Delivered'?'Order complete':`~${eta} day${eta!==1?'s':''} remaining`;
+    const pct=idx<0?0:Math.round(((idx+1)/stages.length)*100);
+    const c2=pct===100?'#06b6d4':pct>=80?'#10b981':pct>=60?'#a855f7':pct>=40?'#f59e0b':'#ec4899';
+    document.getElementById('fp-pct').textContent=pct+'%';
+    setTimeout(()=>{document.getElementById('fp-fill').style.width=pct+'%';document.getElementById('fp-fill').style.background=`linear-gradient(90deg,${c2}55,${c2})`;},400);
+    document.getElementById('fp-steps').innerHTML=stages.map((s,i)=>`<div class="fp-step"><div class="fp-dot ${i<idx?'done':i===idx?'active':''}"></div><div class="fp-name">${s.split(' ')[0]}</div></div>`).join('');
+    document.getElementById('timeline').innerHTML=stages.map((s,i)=>{
+      const done=i<idx,active=i===idx,pend=i>idx;
+      return`<div class="tl-item" style="animation-delay:${i*0.07}s">
+        <div class="tl-dot ${done?'done':active?'active':'pending'}">${done?'✓':stageIcons[i]}</div>
+        <div class="tl-stage ${pend?'pend':''}">${stageIcons[i]} ${s}</div>
+        <div class="tl-desc">${stageDescs[i]}</div>
+        <span class="tl-badge ${done?'done-b':active?'active-b':'pend-b'}">${done?'✓ Completed':active?'⏳ Currently here':'Pending'}</span>
+      </div>`;
+    }).join('');
+    setTimeout(()=>{buildOrderCharts(o);buildMarketCharts(o);},500);
+    setTimeout(()=>{
+      const welcomes={
+        'On Track':`👋 Hello! I'm <b>OrderBot</b>. Order <b>${o.order_id}</b> for <b>${o.customer_name}</b> is <b>On Track</b> at <b>${o.current_stage}</b>. Delivery in ~${eta} day(s). How can I help?`,
+        'Delayed':`🚨 Alert! Order <b>${o.order_id}</b> for <b>${o.customer_name}</b> is <b>DELAYED</b> at <b>${o.current_stage}</b>. Immediate action required! Ask me what to do next.`,
+        'At Risk':`⚠️ Order <b>${o.order_id}</b> is <b>At Risk</b> of delay at <b>${o.current_stage}</b>. Ask me for recommendations.`,
+        'Delivered':`✅ Order <b>${o.order_id}</b> has been <b>delivered</b> to <b>${o.customer_name}</b>. Ask me anything!`
+      };
+      addMessage(welcomes[o.status]||`👋 Hi! I'm OrderBot. Ask me anything about order ${o.order_id}.`,'bot');
+    },800);
+  }).catch(e=>console.error(e));
+}
+loadOrder();
+</script>
+</body>
+</html>
+
+
+

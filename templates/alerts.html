@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderPulse — Alerts</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--p1:#a855f7;--p2:#ec4899;--p3:#06b6d4;--p4:#10b981;--p5:#f59e0b;--p6:#f43f5e;--border:rgba(168,85,247,0.15);--text:#ffffff;--text2:#d0d0f0;--text3:#8888bb;}
+html,body{height:100%;font-family:'Space Grotesk',sans-serif;color:var(--text);overflow:hidden;background:#04040a}
+.tunnel-wrap{position:fixed;inset:0;z-index:0;overflow:hidden}
+.tunnel-img{position:absolute;inset:-5%;width:110%;height:110%;background:url('/static/bg.jpg') center center / cover no-repeat;animation:tunnelZoom 14s ease-in-out infinite alternate;transform-origin:center center}
+@keyframes tunnelZoom{0%{transform:scale(1.0);filter:brightness(0.55) saturate(1.6) contrast(1.15)}50%{transform:scale(1.15);filter:brightness(0.65) saturate(2.0) contrast(1.2) hue-rotate(6deg)}100%{transform:scale(1.08);filter:brightness(0.6) saturate(1.8) contrast(1.18) hue-rotate(-4deg)}}
+.tunnel-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(4,4,10,0.6) 0%,rgba(4,4,10,0.05) 25%,rgba(4,4,10,0.05) 75%,rgba(4,4,10,0.6) 100%),linear-gradient(to bottom,rgba(4,4,10,0.5) 0%,rgba(4,4,10,0.0) 15%,rgba(4,4,10,0.0) 85%,rgba(4,4,10,0.6) 100%)}
+.tunnel-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.03) 3px,rgba(0,0,0,0.03) 4px);pointer-events:none}
+.app{display:flex;height:100vh;position:relative;z-index:2}
+.sidebar{width:220px;min-width:220px;background:rgba(4,4,10,0.75);border-right:1px solid var(--border);backdrop-filter:blur(50px);display:flex;flex-direction:column;padding:20px 0;position:relative;overflow:hidden}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:300%;background:linear-gradient(180deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:borderScroll 4s linear infinite}
+@keyframes borderScroll{from{transform:translateY(-66%)}to{transform:translateY(0%)}}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 16px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.sb-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:17px;position:relative}
+.sb-mark::after{content:'';position:absolute;inset:-2px;border-radius:11px;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(10px);animation:markGlow 3s ease-in-out infinite alternate}
+@keyframes markGlow{from{opacity:0.3}to{opacity:0.8}}
+.sb-name{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;background:linear-gradient(90deg,#fff,var(--p1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 16px;margin-bottom:5px;margin-top:8px}
+.nav{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:1px 8px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all 0.25s;position:relative;text-decoration:none;overflow:hidden}
+.nav::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--p1),var(--p2));opacity:0;transition:opacity 0.25s;border-radius:9px}
+.nav:hover{color:#fff}.nav:hover::before{opacity:0.15}
+.nav.on{color:#fff}.nav.on::before{opacity:0.2}
+.nav.on::after{content:'';position:absolute;left:0;top:20%;height:60%;width:2.5px;background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:0 3px 3px 0}
+.nav-i{font-size:15px;width:20px;text-align:center;position:relative;z-index:1}
+.nav span{position:relative;z-index:1}
+.nav-badge{margin-left:auto;background:var(--p6);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;position:relative;z-index:1;animation:bp 2s ease-in-out infinite}
+@keyframes bp{0%,100%{box-shadow:0 0 0 0 rgba(244,63,94,0.5)}50%{box-shadow:0 0 0 6px rgba(244,63,94,0)}}
+.sb-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;background:rgba(4,4,10,0.75);backdrop-filter:blur(50px);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;overflow:hidden;gap:12px}
+.top::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:topBorder 3s linear infinite;background-size:200%}
+@keyframes topBorder{from{background-position:0%}to{background-position:200%}}
+.srch{display:flex;align-items:center;gap:9px;background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.25);border-radius:9px;padding:8px 13px;flex:1;max-width:320px;transition:all 0.3s}
+.srch:focus-within{border-color:rgba(168,85,247,0.7);box-shadow:0 0 0 3px rgba(168,85,247,0.08)}
+.srch input{background:none;border:none;outline:none;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:13px;flex:1}
+.srch input::placeholder{color:rgba(168,85,247,0.4)}
+.top-r{display:flex;align-items:center;gap:8px}
+.tbtn{display:flex;align-items:center;gap:5px;padding:7px 13px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.tbtn:hover{background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.4);color:var(--p1)}
+.tbtn.red:hover{background:rgba(244,63,94,0.1);border-color:rgba(244,63,94,0.3);color:#f87171}
+.body-split{flex:1;display:grid;grid-template-columns:1fr 360px;overflow:hidden}
+.alerts-panel{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border)}
+.alerts-scroll{flex:1;overflow-y:auto;padding:20px}
+.alerts-scroll::-webkit-scrollbar{width:2px}
+.alerts-scroll::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.3);border-radius:2px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:16px;animation:fadeUp 0.5s ease both}
+.ph-eye{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--p1);margin-bottom:5px}
+.ph-title{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;letter-spacing:-0.5px;background:linear-gradient(90deg,#fff 30%,var(--p1) 60%,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ph-sub{font-size:11px;color:var(--text2);margin-top:3px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;animation:fadeUp 0.5s ease 0.05s both}
+.scard{background:rgba(8,8,20,0.85);border:1px solid var(--border);border-radius:13px;padding:14px;backdrop-filter:blur(40px);transition:transform 0.2s;position:relative;overflow:hidden;cursor:pointer}
+.scard:hover{transform:translateY(-3px)}
+.scard-bg{position:absolute;top:-25px;right:-25px;width:80px;height:80px;border-radius:50%;filter:blur(30px);opacity:0.15}
+.sc1 .scard-bg{background:var(--p6)}.sc2 .scard-bg{background:var(--p5)}.sc3 .scard-bg{background:var(--p3)}.sc4 .scard-bg{background:var(--p4)}
+.scard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.scard-ico{font-size:18px}
+.scard-tag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px}
+.sc1 .scard-tag{background:rgba(244,63,94,0.12);color:var(--p6)}.sc2 .scard-tag{background:rgba(245,158,11,0.12);color:var(--p5)}.sc3 .scard-tag{background:rgba(6,182,212,0.12);color:var(--p3)}.sc4 .scard-tag{background:rgba(16,185,129,0.12);color:var(--p4)}
+.scard-val{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;margin-bottom:2px}
+.sc1 .scard-val{color:var(--p6)}.sc2 .scard-val{color:var(--p5)}.sc3 .scard-val{color:var(--p3)}.sc4 .scard-val{color:var(--p4)}
+.scard-lbl{font-size:10px;color:var(--text2);font-weight:500}
+.filter-bar{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap;animation:fadeUp 0.5s ease 0.1s both}
+.ftab{padding:5px 14px;border-radius:100px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text3);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.ftab:hover{color:var(--text2);border-color:rgba(168,85,247,0.3)}
+.ftab.active{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(168,85,247,0.35)}
+.ftab.fc.active{background:linear-gradient(135deg,var(--p6),#c0392b);box-shadow:0 3px 12px rgba(244,63,94,0.35)}
+.ftab.fw.active{background:linear-gradient(135deg,var(--p5),#e67e22);box-shadow:0 3px 12px rgba(245,158,11,0.35)}
+.ftab.fi.active{background:linear-gradient(135deg,var(--p3),#2980b9);box-shadow:0 3px 12px rgba(6,182,212,0.35)}
+.ftab.fr.active{background:linear-gradient(135deg,var(--p4),#27ae60);box-shadow:0 3px 12px rgba(16,185,129,0.35)}
+.ftab.fu.active{background:linear-gradient(135deg,#4a90e2,var(--p1));box-shadow:0 3px 12px rgba(74,144,226,0.35)}
+.fcount{margin-left:auto;font-size:11px;color:var(--text3);font-family:'Space Mono',monospace}
+.alerts-card{background:rgba(8,8,20,0.82);border:1px solid var(--border);border-radius:14px;overflow:hidden;backdrop-filter:blur(40px);margin-bottom:14px;animation:fadeUp 0.5s ease 0.15s both}
+.ac-head{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)}
+.ac-title{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.ac-badge{background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.22);color:var(--p1);font-size:9px;font-weight:700;padding:2px 7px;border-radius:100px}
+.mar-btn{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text3);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.mar-btn:hover{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.25);color:var(--p4)}
+.alert-item{display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.04);transition:all 0.2s;position:relative;animation:fadeUp 0.35s ease both}
+.alert-item:last-child{border-bottom:none}
+.alert-item:hover{background:rgba(168,85,247,0.04)}
+.alert-item.is-read{opacity:0.52}
+.alert-item.is-read:hover{opacity:0.72}
+.ai-left{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;padding-top:2px}
+.ai-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ic-crit{background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.22)}
+.ic-warn{background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.22)}
+.ic-info{background:rgba(6,182,212,0.12);border:1px solid rgba(6,182,212,0.22)}
+.ic-res{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.22)}
+.unread-dot{width:7px;height:7px;border-radius:50%}
+.ud-crit{background:var(--p6);animation:bk 0.8s infinite}.ud-warn{background:var(--p5);animation:bk 1.2s infinite}.ud-info{background:var(--p3)}.ud-res{background:var(--p4)}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:0.2}}
+.ai-body{flex:1;min-width:0}
+.ai-row1{display:flex;align-items:center;gap:7px;margin-bottom:4px;flex-wrap:wrap}
+.sev-pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:100px;flex-shrink:0}
+.sp-crit{background:rgba(244,63,94,0.12);color:var(--p6);border:1px solid rgba(244,63,94,0.2)}
+.sp-warn{background:rgba(245,158,11,0.12);color:var(--p5);border:1px solid rgba(245,158,11,0.2)}
+.sp-info{background:rgba(6,182,212,0.12);color:var(--p3);border:1px solid rgba(6,182,212,0.2)}
+.sp-res{background:rgba(16,185,129,0.12);color:var(--p4);border:1px solid rgba(16,185,129,0.2)}
+.oid{font-family:'Space Mono',monospace;font-size:10px;color:var(--p1);font-weight:700;cursor:pointer}
+.oid:hover{text-decoration:underline}
+.ai-time{font-size:10px;color:var(--text3);margin-left:auto;font-family:'Space Mono',monospace;flex-shrink:0;white-space:nowrap}
+.ai-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:3px;line-height:1.3}
+.ai-desc{font-size:12px;color:var(--text2);line-height:1.55;margin-bottom:8px}
+.ai-meta{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ai-meta-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3);background:rgba(255,255,255,0.04);padding:3px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.06)}
+.ai-action{background:rgba(168,85,247,0.08);border-radius:8px;padding:9px 12px;font-size:11px;color:#c084fc;line-height:1.55;margin-bottom:9px;border-left:2px solid var(--p1)}
+.ai-action b{color:#d8b4fe}
+.ai-btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn-view{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:7px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.25);color:var(--p1);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-view:hover{background:rgba(168,85,247,0.2);box-shadow:0 0 12px rgba(168,85,247,0.3)}
+.btn-read{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:7px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);color:var(--p4);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-read:hover{background:rgba(16,185,129,0.16)}
+.btn-ask{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:7px;background:rgba(236,72,153,0.08);border:1px solid rgba(236,72,153,0.2);color:var(--p2);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-ask:hover{background:rgba(236,72,153,0.15)}
+.btn-dis{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:7px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text3);font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-dis:hover{background:rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.2);color:#f87171}
+.read-tag{font-size:10px;color:var(--p4);font-weight:600}
+.history-card{background:rgba(8,8,20,0.82);border:1px solid var(--border);border-radius:14px;overflow:hidden;backdrop-filter:blur(40px);animation:fadeUp 0.5s ease 0.2s both}
+.hc-head{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)}
+.hc-title{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#fff}
+.hc-badge{background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.22);color:var(--p1);font-size:9px;font-weight:700;padding:2px 7px;border-radius:100px}
+.h-item{display:flex;align-items:flex-start;gap:10px;padding:11px 18px;border-bottom:1px solid rgba(255,255,255,0.03);transition:background 0.2s}
+.h-item:last-child{border-bottom:none}
+.h-item:hover{background:rgba(168,85,247,0.03)}
+.h-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.hd-c{background:var(--p6)}.hd-w{background:var(--p5)}.hd-i{background:var(--p3)}.hd-r{background:var(--p4)}
+.h-text{flex:1;font-size:12px;color:var(--text2);line-height:1.5}
+.h-text b{color:#fff}
+.h-time{font-size:10px;color:var(--text3);font-family:'Space Mono',monospace;flex-shrink:0;margin-top:2px;white-space:nowrap}
+.empty{text-align:center;padding:40px 20px}
+.empty-ico{font-size:38px;display:block;margin-bottom:12px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.empty h3{font-family:'Space Mono',monospace;font-size:15px;color:#fff;margin-bottom:5px}
+.empty p{font-size:12px;color:var(--text2)}
+.chat-panel{display:flex;flex-direction:column;background:rgba(8,8,20,0.82);backdrop-filter:blur(40px)}
+.chat-hdr{padding:16px 18px;border-bottom:1px solid var(--border);flex-shrink:0;background:rgba(4,4,10,0.5)}
+.chat-hdr-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.chat-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;flex-shrink:0}
+.chat-av::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(7px);animation:markGlow 3s ease-in-out infinite alternate}
+.chat-name{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#fff}
+.chat-status{font-size:10px;color:var(--p4);display:flex;align-items:center;gap:3px;margin-top:2px}
+.chat-status::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--p4);display:inline-block}
+.chat-desc{font-size:11px;color:var(--text2);line-height:1.5}
+.qbtns{display:flex;gap:5px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--border);background:rgba(4,4,10,0.3);flex-shrink:0}
+.qb{padding:4px 10px;border-radius:100px;border:1px solid rgba(168,85,247,0.22);background:rgba(168,85,247,0.06);color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.qb:hover{background:rgba(168,85,247,0.15);color:#fff;border-color:rgba(168,85,247,0.4)}
+.qb.qr{border-color:rgba(244,63,94,0.25);background:rgba(244,63,94,0.06);color:#f87171}
+.qb.qr:hover{background:rgba(244,63,94,0.14)}
+.qb.qa{border-color:rgba(245,158,11,0.25);background:rgba(245,158,11,0.06);color:#fbbf24}
+.qb.qa:hover{background:rgba(245,158,11,0.14)}
+.qb.qg{border-color:rgba(16,185,129,0.25);background:rgba(16,185,129,0.06);color:#4ade80}
+.qb.qg:hover{background:rgba(16,185,129,0.14)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.chat-msgs::-webkit-scrollbar{width:2px}
+.chat-msgs::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.3);border-radius:2px}
+.msg{display:flex;gap:7px;animation:fadeUp 0.3s ease}
+.msg.bot{flex-direction:row}.msg.usr{flex-direction:row-reverse}
+.msg-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:2px}
+.msg.bot .msg-av{background:linear-gradient(135deg,var(--p1),var(--p2))}
+.msg.usr .msg-av{background:rgba(255,255,255,0.08);border:1px solid var(--border)}
+.msg-bbl{max-width:86%;padding:10px 13px;border-radius:13px;font-size:12px;line-height:1.6}
+.msg.bot .msg-bbl{background:rgba(168,85,247,0.09);border:1px solid rgba(168,85,247,0.15);color:var(--text2);border-bottom-left-radius:3px}
+.msg.usr .msg-bbl{background:linear-gradient(135deg,rgba(168,85,247,0.22),rgba(236,72,153,0.18));border:1px solid rgba(168,85,247,0.22);color:#fff;border-bottom-right-radius:3px}
+.typing-ind{display:flex;gap:4px;align-items:center;padding:10px 13px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.14);border-radius:13px;border-bottom-left-radius:3px;width:fit-content}
+.typing-ind span{width:5px;height:5px;border-radius:50%;background:var(--p1);animation:ldot 1.2s ease-in-out infinite}
+.typing-ind span:nth-child(2){animation-delay:0.2s}.typing-ind span:nth-child(3){animation-delay:0.4s}
+@keyframes ldot{0%,100%{transform:scale(0.5);opacity:0.4}50%{transform:scale(1);opacity:1}}
+.chat-inp-wrap{padding:12px 16px;border-top:1px solid var(--border);background:rgba(4,4,10,0.5);flex-shrink:0;display:flex;gap:8px}
+.chat-inp{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:12px;outline:none;transition:all 0.25s}
+.chat-inp:focus{border-color:rgba(168,85,247,0.6);box-shadow:0 0 0 3px rgba(168,85,247,0.07);background:rgba(168,85,247,0.04)}
+.chat-inp::placeholder{color:var(--text3)}
+.send-btn{width:38px;height:38px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0}
+.send-btn:hover{transform:translateY(-2px);box-shadow:0 5px 16px rgba(168,85,247,0.5)}
+.toast{position:fixed;bottom:24px;right:24px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#4ade80;padding:11px 18px;border-radius:11px;font-size:13px;font-weight:600;backdrop-filter:blur(20px);z-index:99999;animation:fadeUp 0.4s ease}
+</style>
+</head>
+<body>
+<div class="tunnel-wrap"><div class="tunnel-img"></div><div class="tunnel-overlay"></div><div class="tunnel-scan"></div></div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="sb-mark">⚡</div><span class="sb-name">OrderPulse</span></div>
+    <div class="sb-sec">Main</div>
+    <a class="nav" onclick="location.href='/'"><span class="nav-i">📊</span><span>Dashboard</span></a>
+    <a class="nav" onclick="location.href='/add-order'"><span class="nav-i">➕</span><span>Add Order</span></a>
+    <a class="nav" onclick="location.href='/orders-returns'"><span class="nav-i">📦</span><span>Orders & Returns</span></a>
+    <a class="nav" onclick="location.href='/reports'"><span class="nav-i">📈</span><span>Reports</span></a>
+    <div class="sb-sec">Intelligence</div>
+    <a class="nav" onclick="location.href='/orderbot'"><span class="nav-i">🤖</span><span>OrderBot AI</span></a>
+    <a class="nav on"><span class="nav-i">🔔</span><span>Alerts</span><span class="nav-badge" id="sb-n">0</span></a>
+    <div class="sb-foot">
+      <a class="nav"><span class="nav-i">⚙️</span><span>Settings</span></a>
+      <a class="nav"><span class="nav-i">🚪</span><span>Log out</span></a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div class="srch"><span style="color:rgba(168,85,247,0.5);font-size:13px">🔍</span><input type="text" placeholder="Search alerts, order IDs, customers..." oninput="doSearch(this.value)" id="sinput"/></div>
+      <div class="top-r">
+        <button class="tbtn" onclick="markAllRead()">✅ Mark All Read</button>
+        <button class="tbtn red" onclick="clearAll()">🗑️ Clear All</button>
+      </div>
+    </div>
+    <div class="body-split">
+      <div class="alerts-panel">
+        <div class="alerts-scroll">
+          <div class="ph">
+            <div class="ph-eye">Order Intelligence · Notifications</div>
+            <div class="ph-title">Alerts & Notifications</div>
+            <div class="ph-sub">Real-time order alerts, delay warnings and system notifications · Alshaya Enterprise</div>
+          </div>
+          <div class="summary">
+            <div class="scard sc1" onclick="filterTab('critical')" style="animation-delay:0.05s"><div class="scard-bg"></div><div class="scard-top"><span class="scard-ico">🚨</span><span class="scard-tag">CRITICAL</span></div><div class="scard-val" id="s-crit">0</div><div class="scard-lbl">Critical Alerts</div></div>
+            <div class="scard sc2" onclick="filterTab('warning')" style="animation-delay:0.1s"><div class="scard-bg"></div><div class="scard-top"><span class="scard-ico">⚠️</span><span class="scard-tag">WARNING</span></div><div class="scard-val" id="s-warn">0</div><div class="scard-lbl">Warnings</div></div>
+            <div class="scard sc3" onclick="filterTab('info')" style="animation-delay:0.15s"><div class="scard-bg"></div><div class="scard-top"><span class="scard-ico">ℹ️</span><span class="scard-tag">INFO</span></div><div class="scard-val" id="s-info">0</div><div class="scard-lbl">Info Alerts</div></div>
+            <div class="scard sc4" onclick="filterTab('resolved')" style="animation-delay:0.2s"><div class="scard-bg"></div><div class="scard-top"><span class="scard-ico">✅</span><span class="scard-tag">RESOLVED</span></div><div class="scard-val" id="s-res">0</div><div class="scard-lbl">Resolved</div></div>
+          </div>
+          <div class="filter-bar">
+            <button class="ftab active" id="ft-all" onclick="filterTab('all',this)">🔔 All</button>
+            <button class="ftab fc" id="ft-critical" onclick="filterTab('critical',this)">🚨 Critical</button>
+            <button class="ftab fw" id="ft-warning" onclick="filterTab('warning',this)">⚠️ Warning</button>
+            <button class="ftab fi" id="ft-info" onclick="filterTab('info',this)">ℹ️ Info</button>
+            <button class="ftab fr" id="ft-resolved" onclick="filterTab('resolved',this)">✅ Resolved</button>
+            <button class="ftab fu" id="ft-unread" onclick="filterTab('unread',this)">🔵 Unread</button>
+            <span class="fcount" id="fcount">0 alerts</span>
+          </div>
+          <div class="alerts-card">
+            <div class="ac-head">
+              <div class="ac-title">Active Alerts <span class="ac-badge" id="ac-badge">0</span></div>
+              <button class="mar-btn" onclick="markAllRead()">✅ Mark all read</button>
+            </div>
+            <div id="alerts-list"></div>
+          </div>
+          <div class="history-card">
+            <div class="hc-head">
+              <div class="hc-title">📋 Alert History</div>
+              <span class="hc-badge" id="hc-badge">0</span>
+            </div>
+            <div id="history-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-panel">
+        <div class="chat-hdr">
+          <div class="chat-hdr-top">
+            <div class="chat-av">🤖</div>
+            <div>
+              <div class="chat-name">AlertBot AI</div>
+              <div class="chat-status">Online · Monitoring alerts</div>
+            </div>
+          </div>
+          <div class="chat-desc">Ask me about your alerts, delayed orders and what actions to take. I'll give you specific solutions!</div>
+        </div>
+        <div class="qbtns">
+          <button class="qb qr" onclick="sq('How many critical alerts do I have?')">🚨 Critical</button>
+          <button class="qb qa" onclick="sq('Which orders are at risk?')">⚠️ At Risk</button>
+          <button class="qb" onclick="sq('What should I do right now?')">⚡ Actions</button>
+          <button class="qb qg" onclick="sq('Show me all resolved alerts')">✅ Resolved</button>
+          <button class="qb" onclick="sq('Give me a full alert summary')">📊 Summary</button>
+          <button class="qb" onclick="sq('Which order needs immediate attention?')">🎯 Most Urgent</button>
+        </div>
+        <div class="chat-msgs" id="chat-msgs"></div>
+        <div class="chat-inp-wrap">
+          <input class="chat-inp" id="chat-inp" type="text" placeholder="Ask about alerts, orders, actions..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+          <button class="send-btn" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let allOrders=[],alerts=[],alertHistory=[],currentFilter='all',searchQ='',alertIdCounter=1;
+function timeAgo(d){const diff=Math.floor((Date.now()-new Date(d||Date.now()))/60000);if(diff<1)return'Just now';if(diff<60)return`${diff}m ago`;if(diff<1440)return`${Math.floor(diff/60)}h ago`;return`${Math.floor(diff/1440)}d ago`}
+function fmtTime(d){return new Date(d||Date.now()).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function daysSince(d){return Math.max(0,Math.floor((Date.now()-new Date(d||Date.now()))/86400000))}
+const stageActions={'Order Placed':{critical:`Order hasn't moved from placement. <b>Action:</b> Contact warehouse to confirm receipt. Escalate to warehouse supervisor immediately.`,warning:`Order is slow at placement stage. <b>Action:</b> Check with warehouse if order is in queue.`},'Warehouse Packing':{critical:`Order stuck at packing too long. <b>Action:</b> Call warehouse manager. Check stock availability. Source from alternate warehouse if needed. Notify customer.`,warning:`Packing taking longer than expected. <b>Action:</b> Follow up with warehouse team to expedite. Check staff capacity.`},'Dispatched':{critical:`Order delayed in transit. <b>Action:</b> Contact logistics courier for live tracking. Check for route delays. Notify customer with updated ETA.`,warning:`Dispatch slower than normal. <b>Action:</b> Request tracking update from courier. Confirm last-mile handover.`},'Out for Delivery':{critical:`Critical — out for delivery too long. <b>Action:</b> Call delivery agent immediately. Contact customer to confirm availability. Reschedule urgently if failed.`,warning:`Delivery taking longer than expected. <b>Action:</b> Contact delivery agent for live status update.`}};
+function generateAlerts(orders){
+  alerts=[];alertHistory=[];alertIdCounter=1;
+  orders.forEach(o=>{
+    const days=daysSince(o.created_at),t=o.created_at||new Date().toISOString();
+    if(o.status==='Delayed'){
+      const sa=(stageActions[o.current_stage]||{}).critical||`Contact operations team immediately.`;
+      alerts.push({id:alertIdCounter++,oid:o.order_id,dbId:o.id,sev:'critical',read:false,icon:'🚨',title:`🚨 DELAYED — Order ${o.order_id}`,desc:`${o.product_name} for customer <b>${o.customer_name}</b> has been stuck at <b>"${o.current_stage}"</b> for ${days} day(s). This exceeds the allowed processing time and requires <b>immediate escalation</b>.`,action:sa,time:t,brand:o.brand||'N/A',stage:o.current_stage,customer:o.customer_name,priority:o.priority||'Medium'});
+      alertHistory.push({sev:'critical',text:`<b>${o.order_id}</b> flagged as <b>DELAYED</b> at ${o.current_stage} — ${days} day(s) elapsed`,time:t});
+    }
+    if(o.status==='At Risk'){
+      const sa=(stageActions[o.current_stage]||{}).warning||`Monitor and escalate if not progressed within 4 hours.`;
+      alerts.push({id:alertIdCounter++,oid:o.order_id,dbId:o.id,sev:'warning',read:false,icon:'⚠️',title:`⚠️ AT RISK — Order ${o.order_id}`,desc:`${o.product_name} for <b>${o.customer_name}</b> is at risk of becoming delayed at <b>"${o.current_stage}"</b>. It has been ${days} day(s) since the order was placed.`,action:sa,time:t,brand:o.brand||'N/A',stage:o.current_stage,customer:o.customer_name,priority:o.priority||'Medium'});
+      alertHistory.push({sev:'warning',text:`<b>${o.order_id}</b> moved to <b>AT RISK</b> — needs close monitoring`,time:t});
+    }
+    if(o.priority==='High'&&o.status!=='Delivered'){
+      alerts.push({id:alertIdCounter++,oid:o.order_id,dbId:o.id,sev:'warning',read:false,icon:'🎯',title:`🎯 HIGH PRIORITY — Order ${o.order_id}`,desc:`${o.product_name} for <b>${o.customer_name}</b> is marked as <b>HIGH PRIORITY</b> currently at <b>"${o.current_stage}"</b>. Must be fast-tracked at all stages.`,action:`Assign dedicated operations agent. Ensure this order is front of queue at every stage. Update customer every 24 hours.`,time:t,brand:o.brand||'N/A',stage:o.current_stage,customer:o.customer_name,priority:'High'});
+    }
+    if(o.current_stage==='Out for Delivery'){alerts.push({id:alertIdCounter++,oid:o.order_id,dbId:o.id,sev:'info',read:false,icon:'📍',title:`📍 Out for Delivery — ${o.order_id}`,desc:`${o.product_name} for <b>${o.customer_name}</b> is now out for delivery. Delivery agent has the package and is en route.`,action:`Confirm customer availability. Contact delivery agent if not delivered by end of day. Prepare for re-delivery scheduling if needed.`,time:t,brand:o.brand||'N/A',stage:o.current_stage,customer:o.customer_name,priority:o.priority||'Medium'});alertHistory.push({sev:'info',text:`<b>${o.order_id}</b> is out for delivery to <b>${o.customer_name}</b>`,time:t});}
+    if(o.current_stage==='Dispatched'){alerts.push({id:alertIdCounter++,oid:o.order_id,dbId:o.id,sev:'info',read:false,icon:'🚚',title:`🚚 Dispatched — ${o.order_id}`,desc:`${o.product_name} for <b>${o.customer_name}</b> has been dispatched and is in transit with the delivery partner.`,action:`Track with courier partner. Confirm handover to last-mile agent. Notify customer with tracking info.`,time:t,brand:o.brand||'N/A',stage:o.current_stage,customer:o.customer_name,priority:o.priority||'Medium'});alertHistory.push({sev:'info',text:`<b>${o.order_id}</b> dispatched — in transit to ${o.customer_name}`,time:t});}
+    if(o.current_stage==='Delivered'){alerts.push({id:alertIdCounter++,oid:o.order_id,dbId:o.id,sev:'resolved',read:true,icon:'✅',title:`✅ Delivered Successfully — ${o.order_id}`,desc:`${o.product_name} has been successfully delivered to <b>${o.customer_name}</b>. Order lifecycle complete!`,action:`Send customer satisfaction survey within 24 hours. Archive order. Monitor for return requests over next 14 days.`,time:t,brand:o.brand||'N/A',stage:o.current_stage,customer:o.customer_name,priority:o.priority||'Medium'});alertHistory.push({sev:'resolved',text:`<b>${o.order_id}</b> delivered successfully to ${o.customer_name}`,time:t});}
+    if(o.current_stage==='Warehouse Packing'&&o.status==='On Track'){alerts.push({id:alertIdCounter++,oid:o.order_id,dbId:o.id,sev:'info',read:false,icon:'🏭',title:`🏭 Warehouse Packing — ${o.order_id}`,desc:`${o.product_name} for <b>${o.customer_name}</b> is currently being packed at the warehouse. Processing is on track.`,action:`No immediate action needed. Ensure dispatch within next 24 hours to stay on schedule.`,time:t,brand:o.brand||'N/A',stage:o.current_stage,customer:o.customer_name,priority:o.priority||'Medium'});}
+  });
+  alerts.push({id:alertIdCounter++,oid:null,dbId:null,sev:'info',read:false,icon:'🔄',title:`🔄 System Sync Complete`,desc:`OrderPulse has successfully synced <b>${orders.length} order(s)</b> from the database. All alert data is up to date.`,action:`No action needed. System running normally.`,time:new Date().toISOString(),brand:'System',stage:'System',customer:'System',priority:'Low'});
+  alertHistory.push({sev:'info',text:`System sync completed — <b>${orders.length} order(s)</b> loaded`,time:new Date().toISOString()});
+  updateSummary();renderAlerts();renderHistory();
+  const crit=alerts.filter(a=>a.sev==='critical').length,warn=alerts.filter(a=>a.sev==='warning').length;
+  let w=`👋 Hello! I'm <b>AlertBot AI</b> — monitoring your alerts in real-time!<br><br>I've analysed <b>${alerts.length} alert(s)</b> from <b>${orders.length} order(s)</b>.`;
+  if(crit>0)w+=`<br><br>🚨 <b>${crit} CRITICAL alert(s)</b> need immediate attention!`;
+  if(warn>0)w+=`<br>⚠️ <b>${warn} warning(s)</b> need monitoring.`;
+  if(!crit&&!warn)w+=`<br><br>✅ No critical alerts — all looking good!`;
+  w+=`<br><br>Ask me anything or use the quick buttons!`;
+  addMsg({text:w},'bot');
+}
+function updateSummary(){
+  document.getElementById('s-crit').textContent=alerts.filter(a=>a.sev==='critical').length;
+  document.getElementById('s-warn').textContent=alerts.filter(a=>a.sev==='warning').length;
+  document.getElementById('s-info').textContent=alerts.filter(a=>a.sev==='info').length;
+  document.getElementById('s-res').textContent=alerts.filter(a=>a.sev==='resolved').length;
+  document.getElementById('sb-n').textContent=alerts.filter(a=>!a.read).length;
+}
+function getFiltered(){
+  let f=[...alerts];
+  if(currentFilter==='critical')f=f.filter(a=>a.sev==='critical');
+  else if(currentFilter==='warning')f=f.filter(a=>a.sev==='warning');
+  else if(currentFilter==='info')f=f.filter(a=>a.sev==='info');
+  else if(currentFilter==='resolved')f=f.filter(a=>a.sev==='resolved');
+  else if(currentFilter==='unread')f=f.filter(a=>!a.read);
+  if(searchQ)f=f.filter(a=>a.title.toLowerCase().includes(searchQ)||a.desc.toLowerCase().includes(searchQ)||(a.oid&&a.oid.toLowerCase().includes(searchQ))||a.customer.toLowerCase().includes(searchQ)||a.sev.toLowerCase().includes(searchQ)||a.stage.toLowerCase().includes(searchQ));
+  return f;
+}
+function renderAlerts(){
+  const f=getFiltered();
+  document.getElementById('ac-badge').textContent=f.length;
+  document.getElementById('fcount').textContent=`${f.length} alert${f.length!==1?'s':''}`;
+  const el=document.getElementById('alerts-list');
+  if(!f.length){el.innerHTML=`<div class="empty"><span class="empty-ico">${searchQ?'🔍':'🎉'}</span><h3>${searchQ?'No results':'All Clear!'}</h3><p>${searchQ?'Try different search.':'No alerts in this category.'}</p></div>`;return}
+  el.innerHTML=f.map((a,i)=>{
+    const ic=a.sev==='critical'?'ic-crit':a.sev==='warning'?'ic-warn':a.sev==='resolved'?'ic-res':'ic-info';
+    const sp=a.sev==='critical'?'sp-crit':a.sev==='warning'?'sp-warn':a.sev==='resolved'?'sp-res':'sp-info';
+    const ud=a.sev==='critical'?'ud-crit':a.sev==='warning'?'ud-warn':a.sev==='resolved'?'ud-res':'ud-info';
+    return`<div class="alert-item ${a.read?'is-read':''}" id="ai-${a.id}" style="animation-delay:${i*0.04}s">
+      <div class="ai-left"><div class="ai-icon ${ic}">${a.icon}</div>${!a.read?`<div class="unread-dot ${ud}"></div>`:''}</div>
+      <div class="ai-body">
+        <div class="ai-row1">
+          <span class="sev-pill ${sp}">${a.sev.toUpperCase()}</span>
+          ${a.oid?`<span class="oid" onclick="location.href='/detail/${a.dbId}'">${a.oid}</span>`:''}
+          <span style="font-size:10px;color:var(--text3)">📦 ${a.stage}</span>
+          <span class="ai-time">🕐 ${timeAgo(a.time)}</span>
+        </div>
+        <div class="ai-title">${a.title}</div>
+        <div class="ai-desc">${a.desc}</div>
+        <div class="ai-meta">
+          <div class="ai-meta-item">👤 ${a.customer}</div>
+          <div class="ai-meta-item">🏪 ${a.brand}</div>
+          <div class="ai-meta-item">🎯 ${a.priority} Priority</div>
+          <div class="ai-meta-item">🕐 ${fmtTime(a.time)}</div>
+        </div>
+        <div class="ai-action"><b>⚡ Recommended Action:</b> ${a.action}</div>
+        <div class="ai-btns">
+          ${a.dbId?`<button class="btn-view" onclick="location.href='/detail/${a.dbId}'">👁️ View Order</button>`:''}
+          ${!a.read?`<button class="btn-read" onclick="markRead(${a.id})">✅ Mark Read</button>`:`<span class="read-tag">✓ Read</span>`}
+          <button class="btn-ask" onclick="sq('Tell me about alert for order ${a.oid||a.title}')">🤖 Ask AlertBot</button>
+          <button class="btn-dis" onclick="dismiss(${a.id})">✕ Dismiss</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderHistory(){
+  const el=document.getElementById('history-list');
+  document.getElementById('hc-badge').textContent=alertHistory.length;
+  if(!alertHistory.length){el.innerHTML=`<div style="padding:16px;text-align:center;font-size:12px;color:var(--text3)">No history yet</div>`;return}
+  el.innerHTML=[...alertHistory].reverse().map((h,i)=>{
+    const dc=h.sev==='critical'?'hd-c':h.sev==='warning'?'hd-w':h.sev==='resolved'?'hd-r':'hd-i';
+    return`<div class="h-item" style="animation-delay:${i*0.03}s"><div class="h-dot ${dc}"></div><div class="h-text">${h.text}</div><div class="h-time">${fmtTime(h.time)}</div></div>`;
+  }).join('');
+}
+function filterTab(type,el){
+  currentFilter=type;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  if(el){el.classList.add('active')}
+  else{const t=document.getElementById('ft-'+type);if(t)t.classList.add('active');}
+  renderAlerts();
+}
+function doSearch(q){searchQ=q.toLowerCase().trim();renderAlerts()}
+function markRead(id){const a=alerts.find(a=>a.id===id);if(a){a.read=true;updateSummary();renderAlerts();showToast('✅ Marked as read')}}
+function markAllRead(){alerts.forEach(a=>a.read=true);updateSummary();renderAlerts();showToast('✅ All marked as read')}
+function dismiss(id){
+  const idx=alerts.findIndex(a=>a.id===id);
+  if(idx>-1){alertHistory.push({sev:'info',text:`Alert dismissed: <b>${alerts[idx].title}</b>`,time:new Date().toISOString()});alerts.splice(idx,1);updateSummary();renderAlerts();renderHistory();showToast('✅ Alert dismissed')}
+}
+function clearAll(){
+  if(!confirm(`Clear all ${alerts.length} alerts?`))return;
+  alertHistory.push({sev:'info',text:`<b>All ${alerts.length} alert(s)</b> cleared by user`,time:new Date().toISOString()});
+  alerts=[];updateSummary();renderAlerts();renderHistory();showToast('✅ All alerts cleared');
+}
+function getBotResp(msg){
+  const m=msg.toLowerCase();
+  const crit=alerts.filter(a=>a.sev==='critical'),warn=alerts.filter(a=>a.sev==='warning'),info=alerts.filter(a=>a.sev==='info'),res=alerts.filter(a=>a.sev==='resolved'),unread=alerts.filter(a=>!a.read);
+  if(m.includes('critical')||m.includes('urgent')||m.includes('immediate')){
+    if(!crit.length)return{text:`✅ No critical alerts right now! All orders progressing normally.`};
+    let t=`🚨 <b>${crit.length} CRITICAL alert(s):</b><br><br>`;
+    crit.forEach(a=>{t+=`🔴 <b>${a.title}</b><br>&nbsp;&nbsp;👤 ${a.customer} · 📦 ${a.stage}<br>&nbsp;&nbsp;⚡ ${a.action}<br><br>`});
+    return{text:t};
+  }
+  if(m.includes('warning')||m.includes('at risk')||m.includes('risk')){
+    if(!warn.length)return{text:`✅ No warnings currently. All monitored orders stable!`};
+    let t=`⚠️ <b>${warn.length} warning(s):</b><br><br>`;
+    warn.forEach(a=>{t+=`🟡 <b>${a.title}</b><br>&nbsp;&nbsp;👤 ${a.customer} · 📦 ${a.stage}<br>&nbsp;&nbsp;⚡ ${a.action}<br><br>`});
+    return{text:t};
+  }
+  if(m.includes('summary')||m.includes('overview')||m.includes('all alert')){
+    let t=`📊 <b>Alert Summary</b><br><br>🚨 Critical: <b>${crit.length}</b> · ⚠️ Warnings: <b>${warn.length}</b> · ℹ️ Info: <b>${info.length}</b> · ✅ Resolved: <b>${res.length}</b> · 🔵 Unread: <b>${unread.length}</b><br><br>Total: <b>${alerts.length}</b><br><br>`;
+    if(crit.length){t+=`🚨 <b>Action needed:</b><br>`;crit.forEach(a=>t+=`• ${a.oid} — ${a.stage}<br>`);t+=`<br>`}
+    if(warn.length){t+=`⚠️ <b>Monitor:</b><br>`;warn.forEach(a=>t+=`• ${a.oid} — ${a.stage}<br>`)}
+    return{text:t};
+  }
+  if(m.includes('resolved')||m.includes('complete')){
+    if(!res.length)return{text:`No resolved alerts yet.`};
+    let t=`✅ <b>${res.length} resolved:</b><br><br>`;
+    res.forEach(a=>{t+=`✅ <b>${a.title}</b><br>&nbsp;&nbsp;👤 ${a.customer}<br><br>`});
+    return{text:t};
+  }
+  if(m.includes('unread'))return{text:!unread.length?`✅ No unread alerts — all caught up!`:`🔵 <b>${unread.length} unread alert(s)</b>. Use "Mark All Read" to clear.`};
+  if(m.includes('most urgent')||m.includes('which order')||m.includes('immediate attention')){
+    const urgent=[...crit,...warn];
+    if(!urgent.length)return{text:`✅ No urgent orders! All on track.`};
+    const top=urgent[0];
+    return{text:`🎯 <b>Most urgent: ${top.title}</b><br><br>👤 ${top.customer} · 📦 ${top.stage}<br>🏪 ${top.brand} · 🎯 ${top.priority}<br><br>⚡ <b>Action:</b> ${top.action}`};
+  }
+  if(m.includes('action')||m.includes('do')||m.includes('what should')){
+    const urgent=[...crit,...warn];
+    if(!urgent.length)return{text:`✅ Nothing urgent! Continue monitoring and check back in 1 hour.`};
+    let t=`⚡ <b>What to do right now:</b><br><br>`;
+    urgent.slice(0,3).forEach((a,i)=>{t+=`${i+1}. ${a.sev==='critical'?'🚨':'⚠️'} <b>${a.title}</b><br>&nbsp;&nbsp;${a.action}<br><br>`});
+    return{text:t};
+  }
+  if(m.includes('hello')||m.includes('hi')||m.includes('help')){
+    return{text:`👋 Hi! I'm <b>AlertBot AI</b>!<br><br>I can help with:<br>🚨 Critical alerts · ⚠️ Warnings<br>📊 Full summary · ⚡ What to do<br>🎯 Most urgent · ✅ Resolved<br><br>Ask me anything!`};
+  }
+  const om=alerts.find(a=>a.oid&&m.includes(a.oid.toLowerCase()));
+  if(om)return{text:`🔍 <b>Alert: ${om.oid}</b><br><br>${om.desc}<br><br>⚡ <b>Action:</b> ${om.action}`};
+  return{text:`Monitoring <b>${alerts.length} alert(s)</b> — ${crit.length} critical, ${warn.length} warnings. Ask: "Critical alerts", "What should I do?", "Summary" or an Order ID!`};
+}
+function addMsg(content,type='bot'){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');div.className=`msg ${type}`;
+  if(type==='usr'){div.innerHTML=`<div class="msg-av">👤</div><div class="msg-bbl">${content}</div>`;}
+  else{div.innerHTML=`<div class="msg-av">🤖</div><div class="msg-bbl">${content.text}</div>`;}
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function showTyping(){const msgs=document.getElementById('chat-msgs');const d=document.createElement('div');d.className='msg bot';d.id='typ';d.innerHTML=`<div class="msg-av">🤖</div><div class="typing-ind"><span></span><span></span><span></span></div>`;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function removeTyping(){const el=document.getElementById('typ');if(el)el.remove()}
+function sendMsg(){const inp=document.getElementById('chat-inp');const msg=inp.value.trim();if(!msg)return;inp.value='';addMsg(msg,'usr');showTyping();setTimeout(()=>{removeTyping();addMsg(getBotResp(msg),'bot')},600+Math.random()*400)}
+function sq(msg){document.getElementById('chat-inp').value=msg;sendMsg()}
+function showToast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+async function load(){try{const res=await fetch('/orders');allOrders=await res.json();generateAlerts(allOrders);}catch(e){console.error(e)}}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderPulse — Reports</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--p1:#a855f7;--p2:#ec4899;--p3:#06b6d4;--p4:#10b981;--p5:#f59e0b;--p6:#f43f5e;--border:rgba(168,85,247,0.15);--text:#ffffff;--text2:#d0d0f0;--text3:#8888bb;}
+html,body{height:100%;font-family:'Space Grotesk',sans-serif;color:var(--text);overflow:hidden;background:#04040a}
+.tunnel-wrap{position:fixed;inset:0;z-index:0;overflow:hidden}
+.tunnel-img{position:absolute;inset:-5%;width:110%;height:110%;background:url('/static/bg.jpg') center center / cover no-repeat;animation:tunnelZoom 14s ease-in-out infinite alternate;transform-origin:center center}
+@keyframes tunnelZoom{0%{transform:scale(1.0);filter:brightness(0.55) saturate(1.6) contrast(1.15)}50%{transform:scale(1.15);filter:brightness(0.65) saturate(2.0) contrast(1.2) hue-rotate(6deg)}100%{transform:scale(1.08);filter:brightness(0.6) saturate(1.8) contrast(1.18) hue-rotate(-4deg)}}
+.tunnel-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(4,4,10,0.6) 0%,rgba(4,4,10,0.05) 25%,rgba(4,4,10,0.05) 75%,rgba(4,4,10,0.6) 100%),linear-gradient(to bottom,rgba(4,4,10,0.5) 0%,rgba(4,4,10,0.0) 15%,rgba(4,4,10,0.0) 85%,rgba(4,4,10,0.6) 100%)}
+.tunnel-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.03) 3px,rgba(0,0,0,0.03) 4px);pointer-events:none}
+.app{display:flex;height:100vh;position:relative;z-index:2}
+.sidebar{width:220px;min-width:220px;background:rgba(4,4,10,0.75);border-right:1px solid var(--border);backdrop-filter:blur(50px);display:flex;flex-direction:column;padding:20px 0;position:relative;overflow:hidden}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:300%;background:linear-gradient(180deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:borderScroll 4s linear infinite}
+@keyframes borderScroll{from{transform:translateY(-66%)}to{transform:translateY(0%)}}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 16px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.sb-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:17px;position:relative}
+.sb-mark::after{content:'';position:absolute;inset:-2px;border-radius:11px;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(10px);animation:markGlow 3s ease-in-out infinite alternate}
+@keyframes markGlow{from{opacity:0.3}to{opacity:0.8}}
+.sb-name{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;background:linear-gradient(90deg,#fff,var(--p1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 16px;margin-bottom:5px;margin-top:8px}
+.nav{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:1px 8px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all 0.25s;position:relative;text-decoration:none;overflow:hidden}
+.nav::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--p1),var(--p2));opacity:0;transition:opacity 0.25s;border-radius:9px}
+.nav:hover{color:#fff}.nav:hover::before{opacity:0.15}
+.nav.on{color:#fff}.nav.on::before{opacity:0.2}
+.nav.on::after{content:'';position:absolute;left:0;top:20%;height:60%;width:2.5px;background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:0 3px 3px 0}
+.nav-i{font-size:15px;width:20px;text-align:center;position:relative;z-index:1}
+.nav span{position:relative;z-index:1}
+.nav-badge{margin-left:auto;background:var(--p6);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;position:relative;z-index:1}
+.sb-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;background:rgba(4,4,10,0.75);backdrop-filter:blur(50px);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;overflow:hidden}
+.top::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:topBorder 3s linear infinite;background-size:200%}
+@keyframes topBorder{from{background-position:0%}to{background-position:200%}}
+.top-left{display:flex;align-items:center;gap:12px}
+.top-title{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:#fff}
+.export-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9px;border:1px solid rgba(16,185,129,0.3);background:rgba(16,185,129,0.08);color:var(--p4);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.export-btn:hover{background:rgba(16,185,129,0.15);box-shadow:0 0 20px rgba(16,185,129,0.2)}
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+.content::-webkit-scrollbar{width:3px}
+.content::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.4);border-radius:3px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:22px;animation:fadeUp 0.5s ease both}
+.ph-eye{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--p1);margin-bottom:6px}
+.ph-title{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;letter-spacing:-1px;background:linear-gradient(90deg,#fff 30%,var(--p1) 60%,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ph-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.ph-sub span{color:var(--p1);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:rgba(8,8,20,0.85);border:1px solid var(--border);border-radius:16px;padding:20px 18px;position:relative;overflow:hidden;backdrop-filter:blur(40px);transition:transform 0.3s;animation:fadeUp 0.5s ease both}
+.kpi:hover{transform:translateY(-5px)}
+.kpi-bg{position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;filter:blur(40px);opacity:0.12;transition:opacity 0.3s}
+.kpi:hover .kpi-bg{opacity:0.3}
+.k1 .kpi-bg{background:var(--p1)}.k2 .kpi-bg{background:var(--p4)}.k3 .kpi-bg{background:var(--p5)}.k4 .kpi-bg{background:var(--p6)}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.kpi-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.k1 .kpi-ico{background:rgba(168,85,247,0.15)}.k2 .kpi-ico{background:rgba(16,185,129,0.15)}.k3 .kpi-ico{background:rgba(245,158,11,0.15)}.k4 .kpi-ico{background:rgba(244,63,94,0.15)}
+.kpi-tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:100px}
+.k1 .kpi-tag{background:rgba(168,85,247,0.12);color:var(--p1)}.k2 .kpi-tag{background:rgba(16,185,129,0.12);color:var(--p4)}.k3 .kpi-tag{background:rgba(245,158,11,0.12);color:var(--p5)}.k4 .kpi-tag{background:rgba(244,63,94,0.12);color:var(--p6)}
+.kpi-val{font-family:'Space Mono',monospace;font-size:32px;font-weight:700;line-height:1;letter-spacing:-1px;margin-bottom:4px}
+.k1 .kpi-val{color:var(--p1)}.k2 .kpi-val{color:var(--p4)}.k3 .kpi-val{color:var(--p5)}.k4 .kpi-val{color:var(--p6)}
+.kpi-lbl{font-size:12px;color:var(--text2);font-weight:500}
+.kpi-trend{font-size:11px;margin-top:4px;font-weight:600}
+.trend-up{color:var(--p4)}.trend-dn{color:var(--p6)}
+.card{background:rgba(8,8,20,0.85);border:1px solid var(--border);border-radius:16px;padding:22px;backdrop-filter:blur(40px);position:relative;overflow:hidden;animation:fadeUp 0.5s ease both}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px}
+.c1::before{background:linear-gradient(90deg,var(--p1),var(--p2))}
+.c2::before{background:linear-gradient(90deg,var(--p3),var(--p1))}
+.c3::before{background:linear-gradient(90deg,var(--p4),var(--p3))}
+.c4::before{background:linear-gradient(90deg,var(--p5),var(--p2))}
+.c5::before{background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p1));animation:ba 3s linear infinite;background-size:200%}
+@keyframes ba{from{background-position:0%}to{background-position:200%}}
+.card-title{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.card-sub{font-size:11px;color:var(--text3);margin-left:auto;font-weight:400}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.row-full{margin-bottom:16px}
+.chart-h{position:relative;height:200px}
+.chart-hm{position:relative;height:170px}
+.growth-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.g-stat{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.g-val{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--p3);margin-bottom:4px}
+.g-lbl{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.g-change{font-size:11px;color:var(--p4);margin-top:3px;font-weight:600}
+.brand-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.brand-row:last-child{border-bottom:none}
+.brand-rank{font-family:'Space Mono',monospace;font-size:11px;color:var(--text3);width:20px;flex-shrink:0}
+.brand-name{font-size:13px;font-weight:600;color:#fff;flex:1}
+.brand-bar-wrap{width:120px;height:5px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden}
+.brand-bar{height:100%;border-radius:5px;transition:width 1s ease}
+.brand-score{font-family:'Space Mono',monospace;font-size:11px;color:var(--p1);font-weight:700;width:30px;text-align:right;flex-shrink:0}
+.brand-orders{font-size:11px;color:var(--text3);width:50px;text-align:right;flex-shrink:0}
+.bot-section{background:rgba(8,8,20,0.88);border:1px solid var(--border);border-radius:16px;overflow:hidden;backdrop-filter:blur(40px);animation:fadeUp 0.5s ease 0.5s both;margin-bottom:16px;position:relative}
+.bot-section::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p1));animation:ba 3s linear infinite;background-size:200%}
+.bot-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border)}
+.bot-title{display:flex;align-items:center;gap:12px}
+.bot-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;flex-shrink:0}
+.bot-av::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(8px);animation:markGlow 3s ease-in-out infinite alternate}
+.bot-name{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:#fff}
+.bot-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.analyse-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:10px;border:none;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--p1),var(--p2));box-shadow:0 4px 20px rgba(168,85,247,0.4);transition:all 0.25s;position:relative;overflow:hidden}
+.analyse-btn::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);transform:skewX(-20deg);animation:sh 3s ease-in-out infinite}
+@keyframes sh{0%,60%,100%{left:-100%}30%{left:140%}}
+.analyse-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(168,85,247,0.6)}
+.analyse-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.bot-empty{padding:32px 24px;text-align:center}
+.bot-empty-icon{font-size:36px;display:block;margin-bottom:10px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bot-empty p{font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.6}
+.bot-result{display:none;padding:24px;animation:fadeUp 0.5s ease}
+.bot-section-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.bs-p{color:var(--p1)}.bs-g{color:var(--p4)}.bs-a{color:var(--p5)}.bs-r{color:var(--p6)}.bs-b{color:var(--p3)}
+.bot-box{background:rgba(255,255,255,0.03);border-radius:10px;padding:14px;font-size:13px;color:var(--text2);line-height:1.7;border-left:3px solid;margin-bottom:14px}
+.bb-p{border-color:var(--p1)}.bb-g{border-color:var(--p4)}.bb-a{border-color:var(--p5)}.bb-r{border-color:var(--p6)}.bb-b{border-color:var(--p3)}
+.ld{display:inline-flex;gap:4px;align-items:center}
+.ld span{width:5px;height:5px;border-radius:50%;background:#fff;animation:ldot 1.2s ease-in-out infinite}
+.ld span:nth-child(2){animation-delay:0.2s}.ld span:nth-child(3){animation-delay:0.4s}
+@keyframes ldot{0%,100%{transform:scale(0.5);opacity:0.4}50%{transform:scale(1);opacity:1}}
+.toast{position:fixed;bottom:28px;right:28px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#4ade80;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;backdrop-filter:blur(20px);z-index:99999;animation:fadeUp 0.4s ease}
+</style>
+</head>
+<body>
+<div class="tunnel-wrap"><div class="tunnel-img"></div><div class="tunnel-overlay"></div><div class="tunnel-scan"></div></div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="sb-mark">⚡</div><span class="sb-name">OrderPulse</span></div>
+    <div class="sb-sec">Main</div>
+    <a class="nav" onclick="location.href='/'"><span class="nav-i">📊</span><span>Dashboard</span></a>
+    <a class="nav" onclick="location.href='/add-order'"><span class="nav-i">➕</span><span>Add Order</span></a>
+    <a class="nav" onclick="location.href='/orders-returns'"><span class="nav-i">📦</span><span>Orders & Returns</span></a>
+    <a class="nav on"><span class="nav-i">📈</span><span>Reports</span></a>
+    <div class="sb-sec">Intelligence</div>
+    <a class="nav" onclick="location.href='/orderbot'"><span class="nav-i">🤖</span><span>OrderBot AI</span></a>
+    <a class="nav"><span class="nav-i">🔔</span><span>Alerts</span><span class="nav-badge" id="sb-n">0</span></a>
+    <div class="sb-foot">
+      <a class="nav"><span class="nav-i">⚙️</span><span>Settings</span></a>
+      <a class="nav"><span class="nav-i">🚪</span><span>Log out</span></a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div class="top-left">
+        <span style="font-size:20px">📈</span>
+        <div>
+          <div class="top-title">Reports & Analytics</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">Order intelligence · Market trends · Growth analysis</div>
+        </div>
+      </div>
+      <button class="export-btn" onclick="exportCSV()">⬇️ Export Report CSV</button>
+    </div>
+    <div class="content">
+
+      <div class="ph">
+        <div class="ph-eye">Order Intelligence · Analytics</div>
+        <div class="ph-title">Reports & Trends</div>
+        <div class="ph-sub">Full analytics dashboard · <span>Alshaya Enterprise</span></div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi k1" style="animation-delay:0.05s"><div class="kpi-bg"></div><div class="kpi-top"><div class="kpi-ico">📦</div><span class="kpi-tag">TOTAL</span></div><div class="kpi-val" id="k-total">0</div><div class="kpi-lbl">Total Orders</div><div class="kpi-trend trend-up" id="k-total-t">—</div></div>
+        <div class="kpi k2" style="animation-delay:0.1s"><div class="kpi-bg"></div><div class="kpi-top"><div class="kpi-ico">✅</div><span class="kpi-tag">RATE</span></div><div class="kpi-val" id="k-rate">0%</div><div class="kpi-lbl">Fulfillment Rate</div><div class="kpi-trend trend-up" id="k-rate-t">—</div></div>
+        <div class="kpi k3" style="animation-delay:0.15s"><div class="kpi-bg"></div><div class="kpi-top"><div class="kpi-ico">🚀</div><span class="kpi-tag">AVG</span></div><div class="kpi-val" id="k-avg">0d</div><div class="kpi-lbl">Avg Delivery Days</div><div class="kpi-trend trend-up" id="k-avg-t">—</div></div>
+        <div class="kpi k4" style="animation-delay:0.2s"><div class="kpi-bg"></div><div class="kpi-top"><div class="kpi-ico">🚨</div><span class="kpi-tag">RISK</span></div><div class="kpi-val" id="k-delay">0%</div><div class="kpi-lbl">Delayed Rate</div><div class="kpi-trend" id="k-delay-t">—</div></div>
+      </div>
+
+      <div class="row2">
+        <div class="card c1" style="animation-delay:0.25s">
+          <div class="card-title"><span>📈</span> Order Growth Trend <span class="card-sub">Last 7 days</span></div>
+          <div class="chart-h"><canvas id="growthChart"></canvas></div>
+        </div>
+        <div class="card c2" style="animation-delay:0.3s">
+          <div class="card-title"><span>🍩</span> Order Status Breakdown</div>
+          <div class="chart-h"><canvas id="statusChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="card c3" style="animation-delay:0.35s">
+          <div class="card-title"><span>🏪</span> Orders by Brand</div>
+          <div class="chart-hm"><canvas id="brandChart"></canvas></div>
+        </div>
+        <div class="card c4" style="animation-delay:0.4s">
+          <div class="card-title"><span>📍</span> Stage Distribution</div>
+          <div class="chart-hm"><canvas id="stageChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="row-full">
+        <div class="card c2" style="animation-delay:0.45s">
+          <div class="card-title"><span>🌐</span> GCC E-Commerce Market Growth Analysis <span class="card-sub">2022 — 2026</span></div>
+          <div class="growth-stats">
+            <div class="g-stat"><div class="g-val">$50B</div><div class="g-lbl">GCC Market Size 2026</div><div class="g-change">↑ 18% YoY</div></div>
+            <div class="g-stat"><div class="g-val">68%</div><div class="g-lbl">Mobile Shopping Rate</div><div class="g-change">↑ 12% from 2024</div></div>
+            <div class="g-stat"><div class="g-val">3.2x</div><div class="g-lbl">Growth Since 2022</div><div class="g-change">↑ Accelerating</div></div>
+          </div>
+          <div class="chart-h"><canvas id="marketChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="card c1" style="animation-delay:0.5s">
+          <div class="card-title"><span>🏆</span> Brand Performance Ranking</div>
+          <div id="brand-table"></div>
+        </div>
+        <div class="card c4" style="animation-delay:0.55s">
+          <div class="card-title"><span>🎯</span> Demand vs Fulfillment Trend <span class="card-sub">6 months</span></div>
+          <div class="chart-h"><canvas id="demandChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="bot-section">
+        <div class="bot-header">
+          <div class="bot-title">
+            <div class="bot-av">🤖</div>
+            <div>
+              <div class="bot-name">OrderBot AI — Report Analysis</div>
+              <div class="bot-sub">Ask OrderBot to analyse your reports and give strategic recommendations</div>
+            </div>
+          </div>
+          <button class="analyse-btn" id="analyse-btn" onclick="runBotAnalysis()">🤖 Analyse Reports with OrderBot</button>
+        </div>
+        <div id="bot-empty" class="bot-empty">
+          <span class="bot-empty-icon">📊</span>
+          <p>Click the button above and OrderBot will analyse all your order data, identify trends, spot issues and give you a complete strategic recommendation report for Alshaya Enterprises.</p>
+        </div>
+        <div class="bot-result" id="bot-result">
+          <div><div class="bot-section-title bs-p">📊 Overall Performance Summary</div><div class="bot-box bb-p" id="br-summary"></div></div>
+          <div><div class="bot-section-title bs-g">✅ What's Working Well</div><div class="bot-box bb-g" id="br-good"></div></div>
+          <div><div class="bot-section-title bs-r">🚨 Issues & Risks Detected</div><div class="bot-box bb-r" id="br-issues"></div></div>
+          <div><div class="bot-section-title bs-a">⚡ Recommended Actions</div><div class="bot-box bb-a" id="br-actions"></div></div>
+          <div><div class="bot-section-title bs-b">📈 Market Opportunity</div><div class="bot-box bb-b" id="br-market"></div></div>
+          <div style="margin-top:16px;text-align:center">
+            <button class="analyse-btn" onclick="runBotAnalysis()" style="padding:9px 22px;font-size:12px">🔄 Re-analyse</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let allOrders=[];
+const stages=['Order Placed','Warehouse Packing','Dispatched','Out for Delivery','Delivered'];
+const daysMap={'Order Placed':5,'Warehouse Packing':4,'Dispatched':3,'Out for Delivery':1,'Delivered':0};
+const brandData={'H&M':{demand:78,popularity:82,returnRisk:22,restock:70},'Starbucks':{demand:88,popularity:91,returnRisk:6,restock:85},'M.A.C':{demand:74,popularity:80,returnRisk:14,restock:65},'Pottery Barn':{demand:58,popularity:62,returnRisk:18,restock:50},"Victoria's Secret":{demand:74,popularity:76,returnRisk:28,restock:68},'Bath & Body Works':{demand:70,popularity:73,returnRisk:10,restock:62}};
+const cd={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#d0d0f0',font:{size:10},boxWidth:10}}}};
+function daysSince(d){return Math.max(0,Math.floor((Date.now()-new Date(d||Date.now()))/86400000))}
+function fmtDate(d){if(!d)return'—';return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+let charts={};
+
+function buildCharts(){
+  const total=allOrders.length;
+  const delayed=allOrders.filter(o=>o.status==='Delayed').length;
+  const atRisk=allOrders.filter(o=>o.status==='At Risk').length;
+  const onTrack=allOrders.filter(o=>o.status==='On Track').length;
+  const delivered=allOrders.filter(o=>o.current_stage==='Delivered').length;
+
+  document.getElementById('k-total').textContent=total;
+  document.getElementById('k-total-t').textContent=`↑ ${total} active orders`;
+  const rate=total>0?Math.round((onTrack/total)*100):0;
+  document.getElementById('k-rate').textContent=rate+'%';
+  document.getElementById('k-rate-t').textContent=rate>=80?'↑ Excellent':'↓ Needs improvement';
+  document.getElementById('k-rate-t').className='kpi-trend '+(rate>=80?'trend-up':'trend-dn');
+  const avgDel=total>0?Math.round(allOrders.reduce((s,o)=>s+(daysMap[o.current_stage]??3),0)/total):0;
+  document.getElementById('k-avg').textContent=avgDel+'d';
+  document.getElementById('k-avg-t').textContent=`~${avgDel} days avg`;
+  document.getElementById('k-avg-t').className='kpi-trend trend-up';
+  const delRate=total>0?Math.round((delayed/total)*100):0;
+  document.getElementById('k-delay').textContent=delRate+'%';
+  document.getElementById('k-delay-t').textContent=delRate===0?'↑ No delays!':'↓ '+delRate+'% delayed';
+  document.getElementById('k-delay-t').className='kpi-trend '+(delRate===0?'trend-up':'trend-dn');
+  document.getElementById('sb-n').textContent=delayed;
+
+  // GROWTH CHART
+  const days7=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const gd=[0,0,0,0,0,0,0];
+  allOrders.forEach((_,i)=>gd[i%7]++);
+  const c1=document.getElementById('growthChart').getContext('2d');
+  if(charts.growth)charts.growth.destroy();
+  charts.growth=new Chart(c1,{type:'line',data:{labels:days7,datasets:[{label:'Orders',data:gd,borderColor:'#a855f7',backgroundColor:'rgba(168,85,247,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#ec4899',pointRadius:5,borderWidth:2}]},options:{...cd,plugins:{...cd.plugins,legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10},stepSize:1},min:0}},animation:{duration:1200}}});
+
+  // STATUS DOUGHNUT
+  const c2=document.getElementById('statusChart').getContext('2d');
+  if(charts.status)charts.status.destroy();
+  charts.status=new Chart(c2,{type:'doughnut',data:{labels:['On Track','At Risk','Delayed','Delivered'],datasets:[{data:[onTrack||0.1,atRisk||0.1,delayed||0.1,delivered||0.1],backgroundColor:['rgba(16,185,129,0.8)','rgba(245,158,11,0.8)','rgba(244,63,94,0.8)','rgba(6,182,212,0.8)'],borderColor:['#10b981','#f59e0b','#f43f5e','#06b6d4'],borderWidth:2,hoverOffset:8}]},options:{...cd,cutout:'60%',animation:{duration:1200}}});
+
+  // BRAND BAR
+  const brands=[...new Set(allOrders.map(o=>o.brand).filter(Boolean))];
+  const brandCounts=brands.map(b=>allOrders.filter(o=>o.brand===b).length);
+  const c3=document.getElementById('brandChart').getContext('2d');
+  if(charts.brand)charts.brand.destroy();
+  charts.brand=new Chart(c3,{type:'bar',data:{labels:brands.length?brands:['No brands'],datasets:[{label:'Orders',data:brands.length?brandCounts:[0],backgroundColor:['rgba(168,85,247,0.7)','rgba(236,72,153,0.7)','rgba(6,182,212,0.7)','rgba(16,185,129,0.7)','rgba(245,158,11,0.7)','rgba(244,63,94,0.7)'],borderColor:['#a855f7','#ec4899','#06b6d4','#10b981','#f59e0b','#f43f5e'],borderWidth:1.5,borderRadius:8}]},options:{...cd,plugins:{...cd.plugins,legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10},stepSize:1},min:0}},animation:{duration:1000}}});
+
+  // STAGE HORIZONTAL BAR
+  const stageCounts=stages.map(s=>allOrders.filter(o=>o.current_stage===s).length);
+  const c4=document.getElementById('stageChart').getContext('2d');
+  if(charts.stage)charts.stage.destroy();
+  charts.stage=new Chart(c4,{type:'bar',data:{labels:stages.map(s=>s.split(' ')[0]),datasets:[{label:'Orders',data:stageCounts,backgroundColor:['rgba(236,72,153,0.7)','rgba(245,158,11,0.7)','rgba(6,182,212,0.7)','rgba(168,85,247,0.7)','rgba(16,185,129,0.7)'],borderColor:['#ec4899','#f59e0b','#06b6d4','#a855f7','#10b981'],borderWidth:1.5,borderRadius:8}]},options:{...cd,indexAxis:'y',plugins:{...cd.plugins,legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10}},min:0},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10}}}},animation:{duration:1000}}});
+
+  // GCC MARKET CHART
+  const c5=document.getElementById('marketChart').getContext('2d');
+  if(charts.market)charts.market.destroy();
+  charts.market=new Chart(c5,{type:'line',data:{labels:['2022','2023','2024','2025','2026 (est)'],datasets:[{label:'GCC E-Commerce ($B)',data:[18,25,34,43,50],borderColor:'#06b6d4',backgroundColor:'rgba(6,182,212,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#06b6d4',pointRadius:5,borderWidth:2.5},{label:'Mobile Commerce ($B)',data:[8,13,20,28,34],borderColor:'#a855f7',backgroundColor:'rgba(168,85,247,0.06)',fill:true,tension:0.4,pointBackgroundColor:'#a855f7',pointRadius:5,borderWidth:2.5},{label:'Fashion & Retail ($B)',data:[5,8,13,18,23],borderColor:'#ec4899',backgroundColor:'rgba(236,72,153,0.06)',fill:true,tension:0.4,pointBackgroundColor:'#ec4899',pointRadius:5,borderWidth:2.5}]},options:{...cd,scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10},callback:v=>`$${v}B`}}},animation:{duration:1400}}});
+
+  // DEMAND vs FULFILLMENT
+  const c6=document.getElementById('demandChart').getContext('2d');
+  if(charts.demand)charts.demand.destroy();
+  const demBase=brands.length>0?(brandData[brands[0]]?.demand||65):65;
+  charts.demand=new Chart(c6,{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Market Demand',data:[demBase-10,demBase-7,demBase-4,demBase-1,demBase+2,demBase+5],borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#f59e0b',pointRadius:4,borderWidth:2},{label:'Fulfillment Rate',data:[Math.max(0,rate-10),Math.max(0,rate-7),Math.max(0,rate-4),Math.max(0,rate-1),rate,Math.min(100,rate+3)],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#10b981',pointRadius:4,borderWidth:2}]},options:{...cd,scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8888bb',font:{size:10},callback:v=>v+'%'},min:0,max:100}},animation:{duration:1200}}});
+
+  // BRAND TABLE
+  const colors=['#a855f7','#ec4899','#06b6d4','#10b981','#f59e0b','#f43f5e'];
+  const brandEl=document.getElementById('brand-table');
+  if(!brands.length){brandEl.innerHTML=`<div style="font-size:12px;color:var(--text3);padding:16px 0;text-align:center">No brand data yet. Add orders with brand info!</div>`;}
+  else{
+    brandEl.innerHTML=brands.map((b,i)=>{const score=brandData[b]?.demand||55;const orders=brandCounts[i]||0;return`<div class="brand-row"><div class="brand-rank">#${i+1}</div><div class="brand-name">${b}</div><div class="brand-bar-wrap"><div class="brand-bar" style="width:0%;background:${colors[i%colors.length]}" data-w="${score}"></div></div><div class="brand-score">${score}</div><div class="brand-orders">${orders} order${orders!==1?'s':''}</div></div>`}).join('');
+    setTimeout(()=>document.querySelectorAll('.brand-bar').forEach(b=>b.style.width=b.dataset.w+'%'),400);
+  }
+}
+
+function runBotAnalysis(){
+  const btn=document.getElementById('analyse-btn');
+  btn.disabled=true;
+  btn.innerHTML=`<div class="ld"><span></span><span></span><span></span></div> Analysing...`;
+  document.getElementById('bot-empty').style.display='none';
+  setTimeout(()=>{
+    const total=allOrders.length;
+    const delayed=allOrders.filter(o=>o.status==='Delayed');
+    const atRisk=allOrders.filter(o=>o.status==='At Risk');
+    const onTrack=allOrders.filter(o=>o.status==='On Track');
+    const delivered=allOrders.filter(o=>o.current_stage==='Delivered');
+    const brands=[...new Set(allOrders.map(o=>o.brand).filter(Boolean))];
+    const rate=total>0?Math.round((onTrack.length/total)*100):0;
+    const topBrand=brands.map(b=>({b,d:brandData[b]?.demand||50})).sort((a,z)=>z.d-a.d)[0];
+
+    document.getElementById('br-summary').innerHTML=`Alshaya Enterprises currently has <b>${total} active order(s)</b> across <b>${brands.length} brand(s)</b>. The overall fulfillment rate is <b>${rate}%</b> with <b>${onTrack.length} on track</b>, <b>${atRisk.length} at risk</b>, and <b>${delayed.length} delayed</b>. ${delivered.length>0?`<b>${delivered.length} order(s)</b> have been successfully delivered.`:''} ${rate>=80?'Overall performance is <b>strong</b>.':rate>=50?'Performance is <b>moderate</b> — room for improvement.':'Performance needs <b>immediate attention</b>.'}`;
+
+    let good='';
+    if(onTrack.length>0)good+=`✅ <b>${onTrack.length} order(s) progressing on schedule</b> — operations team performing well.<br>`;
+    if(rate>=80)good+=`✅ <b>High fulfillment rate of ${rate}%</b> — excellent customer experience.<br>`;
+    if(topBrand)good+=`✅ <b>${topBrand.b} leads demand (${topBrand.d}/100)</b> — strong brand choice for GCC market.<br>`;
+    if(brands.includes('Starbucks'))good+=`✅ <b>Starbucks has lowest return risk (6%)</b> — gift sets are well received by customers.<br>`;
+    if(!good)good='Add more orders to get detailed performance insights.';
+    document.getElementById('br-good').innerHTML=good;
+
+    let issues='';
+    if(delayed.length>0){issues+=`🚨 <b>${delayed.length} delayed order(s):</b><br>`;delayed.forEach(o=>issues+=`&nbsp;&nbsp;• ${o.order_id} at <b>${o.current_stage}</b> — ${daysSince(o.created_at)} day(s) elapsed<br>`);issues+=`<br>`}
+    if(atRisk.length>0)issues+=`⚠️ <b>${atRisk.length} order(s) at risk</b> of becoming delayed — needs monitoring.<br>`;
+    if(brands.includes("Victoria's Secret"))issues+=`⚠️ <b>Victoria's Secret has 28% return risk</b> — sizing issues may affect satisfaction.<br>`;
+    if(rate<50)issues+=`🚨 <b>Fulfillment rate below 50%</b> — urgent review of operations needed.<br>`;
+    if(!issues)issues='✅ No critical issues detected. Continue monitoring regularly.';
+    document.getElementById('br-issues').innerHTML=issues;
+
+    let actions='';
+    if(delayed.length>0)actions+=`1. 🚨 <b>Immediate:</b> Contact warehouse/logistics for ${delayed.map(o=>o.order_id).join(', ')} — escalate if unresolved in 4h.<br>`;
+    if(atRisk.length>0)actions+=`2. ⚠️ <b>Today:</b> Monitor at-risk orders every 2h. Pre-notify customers about potential delays.<br>`;
+    actions+=`3. 📊 <b>Weekly:</b> Review brand performance — prioritise restocking ${topBrand?topBrand.b:'top brands'}.<br>`;
+    actions+=`4. 📦 <b>Process:</b> Implement 48h max rule for Warehouse Packing — auto-escalate if exceeded.<br>`;
+    actions+=`5. 📱 <b>Customer:</b> Send proactive delivery updates — reduces complaint rate by ~35%.<br>`;
+    document.getElementById('br-actions').innerHTML=actions;
+
+    document.getElementById('br-market').innerHTML=`📈 GCC e-commerce is projected to reach <b>$50 billion by 2026</b>, growing at <b>18% YoY</b>. Mobile commerce accounts for <b>68%</b> of all online purchases in the region.<br><br>🏪 <b>Top opportunities:</b><br>&nbsp;&nbsp;• <b>Starbucks</b> (88/100) — Peak demand during Ramadan & holidays<br>&nbsp;&nbsp;• <b>H&M</b> (78/100) — Summer & winter collections drive seasonal spikes<br>&nbsp;&nbsp;• <b>M.A.C</b> (74/100) — Beauty growing 22% in GCC YoY<br><br>💡 <b>Strategic tip:</b> Reduce delivery time below 3 days to compete with Amazon's same-day push in UAE.`;
+
+    document.getElementById('bot-result').style.display='block';
+    btn.disabled=false;
+    btn.innerHTML='🔄 Re-analyse';
+  },1800);
+}
+
+function exportCSV(){
+  if(!allOrders.length){showToast('❌ No data to export!','err');return}
+  const h=['Order ID','Customer','Product','Brand','Stage','Status','Priority','Days in Transit','Est Delivery Days','Order Date'];
+  const rows=allOrders.map(o=>[o.order_id,o.customer_name,o.product_name,o.brand||'',o.current_stage,o.status,o.priority||'Medium',daysSince(o.created_at),daysMap[o.current_stage]??3,fmtDate(o.created_at)]);
+  const csv=[h,...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`OrderPulse_Report_${new Date().toISOString().split('T')[0]}.csv`;a.click();URL.revokeObjectURL(url);
+  showToast('✅ Report exported!');
+}
+
+function showToast(msg,type='ok'){
+  const t=document.createElement('div');t.className='toast';
+  if(type==='err')t.style.cssText='background:rgba(244,63,94,0.15);border-color:rgba(244,63,94,0.3);color:#f87171';
+  t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+
+async function load(){
+  try{const res=await fetch('/orders');allOrders=await res.json();setTimeout(()=>buildCharts(),300);}
+  catch(e){console.error(e)}
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderPulse — Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--p1:#a855f7;--p2:#ec4899;--p3:#06b6d4;--p4:#10b981;--p5:#f59e0b;--p6:#f43f5e;--border:rgba(168,85,247,0.15);--text:#ffffff;--text2:#d0d0f0;--text3:#8888bb;}
+html,body{height:100%;font-family:'Space Grotesk',sans-serif;color:var(--text);overflow:hidden;background:#04040a}
+.tunnel-wrap{position:fixed;inset:0;z-index:0;overflow:hidden}
+.tunnel-img{position:absolute;inset:-5%;width:110%;height:110%;background:url('/static/bg.jpg') center center / cover no-repeat;animation:tunnelZoom 14s ease-in-out infinite alternate;transform-origin:center center}
+@keyframes tunnelZoom{0%{transform:scale(1.0);filter:brightness(0.55) saturate(1.6) contrast(1.15)}50%{transform:scale(1.15);filter:brightness(0.65) saturate(2.0) contrast(1.2) hue-rotate(6deg)}100%{transform:scale(1.08);filter:brightness(0.6) saturate(1.8) contrast(1.18) hue-rotate(-4deg)}}
+.tunnel-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(4,4,10,0.6) 0%,rgba(4,4,10,0.05) 25%,rgba(4,4,10,0.05) 75%,rgba(4,4,10,0.6) 100%),linear-gradient(to bottom,rgba(4,4,10,0.5) 0%,rgba(4,4,10,0.0) 15%,rgba(4,4,10,0.0) 85%,rgba(4,4,10,0.6) 100%)}
+.tunnel-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.03) 3px,rgba(0,0,0,0.03) 4px);pointer-events:none}
+.app{display:flex;height:100vh;position:relative;z-index:2}
+.sidebar{width:220px;min-width:220px;background:rgba(4,4,10,0.75);border-right:1px solid var(--border);backdrop-filter:blur(50px);display:flex;flex-direction:column;padding:20px 0;position:relative;overflow:hidden}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:300%;background:linear-gradient(180deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:borderScroll 4s linear infinite}
+@keyframes borderScroll{from{transform:translateY(-66%)}to{transform:translateY(0%)}}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 16px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.sb-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:17px;position:relative}
+.sb-mark::after{content:'';position:absolute;inset:-2px;border-radius:11px;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(10px);animation:markGlow 3s ease-in-out infinite alternate}
+@keyframes markGlow{from{opacity:0.3}to{opacity:0.8}}
+.sb-name{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;background:linear-gradient(90deg,#fff,var(--p1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 16px;margin-bottom:5px;margin-top:8px}
+.nav{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:1px 8px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all 0.25s;position:relative;text-decoration:none;overflow:hidden}
+.nav::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--p1),var(--p2));opacity:0;transition:opacity 0.25s;border-radius:9px}
+.nav:hover{color:#fff}.nav:hover::before{opacity:0.15}
+.nav.on{color:#fff}.nav.on::before{opacity:0.2}
+.nav.on::after{content:'';position:absolute;left:0;top:20%;height:60%;width:2.5px;background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:0 3px 3px 0}
+.nav-i{font-size:15px;width:20px;text-align:center;position:relative;z-index:1}
+.nav span{position:relative;z-index:1}
+.nav-badge{margin-left:auto;background:var(--p6);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;position:relative;z-index:1}
+.sb-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;background:rgba(4,4,10,0.75);backdrop-filter:blur(50px);border-bottom:1px solid var(--border);flex-shrink:0;position:relative;overflow:hidden}
+.top::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:topBorder 3s linear infinite;background-size:200%}
+@keyframes topBorder{from{background-position:0%}to{background-position:200%}}
+.top-title{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:#fff}
+.save-btn{display:flex;align-items:center;gap:7px;padding:8px 20px;border-radius:9px;border:none;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--p1),var(--p2));box-shadow:0 4px 20px rgba(168,85,247,0.4);transition:all 0.2s}
+.save-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(168,85,247,0.6)}
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+.content::-webkit-scrollbar{width:3px}
+.content::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.4);border-radius:3px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.settings-full{grid-column:1/-1}
+.ph{margin-bottom:22px;animation:fadeUp 0.5s ease both}
+.ph-eye{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--p1);margin-bottom:6px}
+.ph-title{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;background:linear-gradient(90deg,#fff 30%,var(--p1) 60%,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ph-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.profile-banner{background:rgba(8,8,20,0.85);border:1px solid var(--border);border-radius:16px;padding:24px;backdrop-filter:blur(40px);animation:fadeUp 0.5s ease both;position:relative;overflow:hidden;margin-bottom:18px}
+.profile-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3))}
+.pb-inner{display:flex;align-items:center;gap:20px}
+.pb-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:'Space Mono',monospace;color:#fff;position:relative;flex-shrink:0;cursor:pointer;user-select:none}
+.pb-avatar::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(12px);opacity:0.6}
+.pb-edit{position:absolute;bottom:0;right:0;width:22px;height:22px;border-radius:50%;background:rgba(8,8,20,0.9);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px}
+.pb-name{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:#fff;margin-bottom:3px}
+.pb-role{font-size:13px;color:var(--text2);margin-bottom:6px}
+.pb-tags{display:flex;gap:8px;flex-wrap:wrap}
+.pb-tag{font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2);color:var(--p1)}
+.pb-tag.green{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);color:var(--p4)}
+.pb-tag.cyan{background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.2);color:var(--p3)}
+.pb-stats{display:flex;gap:24px;margin-left:auto}
+.pb-stat{text-align:center}
+.pb-stat-val{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--p1)}
+.pb-stat-lbl{font-size:10px;color:var(--text3);font-weight:500;margin-top:2px}
+.scard{background:rgba(8,8,20,0.85);border:1px solid var(--border);border-radius:16px;padding:22px;backdrop-filter:blur(40px);animation:fadeUp 0.5s ease both;position:relative;overflow:hidden}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:1px}
+.sc1::before{background:linear-gradient(90deg,var(--p1),var(--p2))}
+.sc2::before{background:linear-gradient(90deg,var(--p3),var(--p1))}
+.sc3::before{background:linear-gradient(90deg,var(--p4),var(--p3))}
+.sc4::before{background:linear-gradient(90deg,var(--p5),var(--p2))}
+.sc5::before{background:linear-gradient(90deg,var(--p6),var(--p2))}
+.sc6::before{background:linear-gradient(90deg,var(--p1),var(--p3),var(--p2));animation:ba 3s linear infinite;background-size:200%}
+@keyframes ba{from{background-position:0%}to{background-position:200%}}
+.card-title{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#fff;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.card-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ci1{background:rgba(168,85,247,0.15)}.ci2{background:rgba(6,182,212,0.15)}.ci3{background:rgba(16,185,129,0.15)}.ci4{background:rgba(245,158,11,0.15)}.ci5{background:rgba(244,63,94,0.15)}.ci6{background:rgba(168,85,247,0.12)}
+.form-row{margin-bottom:16px}
+.form-row:last-child{margin-bottom:0}
+.form-label{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:7px;display:block}
+.form-input{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:13px;outline:none;transition:all 0.25s;width:100%}
+.form-input:focus{border-color:rgba(168,85,247,0.6);box-shadow:0 0 0 3px rgba(168,85,247,0.08);background:rgba(168,85,247,0.04)}
+.form-input option{background:#0c0c1a}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0}
+.toggle-row:first-child{padding-top:0}
+.toggle-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px}
+.toggle-desc{font-size:11px;color:var(--text3)}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,0.1);border-radius:24px;cursor:pointer;transition:all 0.3s;border:1px solid rgba(255,255,255,0.1)}
+.toggle-slider::before{content:'';position:absolute;height:18px;width:18px;left:2px;top:2px;border-radius:50%;background:#fff;transition:all 0.3s;box-shadow:0 2px 6px rgba(0,0,0,0.3)}
+input:checked+.toggle-slider{background:linear-gradient(135deg,var(--p1),var(--p2));border-color:transparent}
+input:checked+.toggle-slider::before{transform:translateX(18px)}
+.slider-row{margin-bottom:14px}
+.slider-row:last-child{margin-bottom:0}
+.slider-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.slider-label{font-size:12px;font-weight:600;color:var(--text2)}
+.slider-val{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(168,85,247,0.12);color:var(--p1)}
+.slider-val.warn{background:rgba(245,158,11,0.12);color:var(--p5)}
+.slider-val.crit{background:rgba(244,63,94,0.12);color:var(--p6)}
+input[type=range]{width:100%;height:4px;border-radius:4px;outline:none;cursor:pointer;-webkit-appearance:none;background:rgba(255,255,255,0.08)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));cursor:pointer;box-shadow:0 2px 8px rgba(168,85,247,0.5)}
+.slider-hint{display:flex;justify-content:space-between;font-size:9px;color:var(--text3);margin-top:4px}
+.priority-btns{display:flex;gap:8px}
+.pbtn{flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:var(--text3);font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;text-align:center}
+.pbtn:hover{border-color:rgba(168,85,247,0.4);color:var(--text2)}
+.pbtn.active-low{background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.35);color:var(--p4)}
+.pbtn.active-med{background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.35);color:var(--p5)}
+.pbtn.active-high{background:rgba(244,63,94,0.12);border-color:rgba(244,63,94,0.35);color:var(--p6)}
+.about-inner{display:flex;align-items:center;gap:20px}
+.about-logo{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;flex-shrink:0}
+.about-logo::after{content:'';position:absolute;inset:-2px;border-radius:18px;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(12px);opacity:0.6}
+.about-name{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:#fff;margin-bottom:3px}
+.about-ver{font-size:12px;color:var(--p1);font-weight:600;margin-bottom:8px}
+.about-desc{font-size:12px;color:var(--text2);line-height:1.6}
+.about-chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{font-size:10px;font-weight:600;padding:3px 10px;border-radius:100px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:var(--text3)}
+.about-right{text-align:right;flex-shrink:0}
+.built-by{font-size:11px;color:var(--text3);margin-bottom:4px}
+.built-name{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--p1)}
+.built-org{font-size:11px;color:var(--text2);margin-top:2px}
+.danger-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.danger-row:last-child{border-bottom:none;padding-bottom:0}
+.danger-row:first-child{padding-top:0}
+.danger-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:2px}
+.danger-desc{font-size:11px;color:var(--text3)}
+.danger-btn{padding:7px 16px;border-radius:8px;border:1px solid rgba(244,63,94,0.3);background:rgba(244,63,94,0.08);color:#f87171;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.danger-btn:hover{background:rgba(244,63,94,0.15);border-color:rgba(244,63,94,0.5);box-shadow:0 0 14px rgba(244,63,94,0.2)}
+.status-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;margin-bottom:18px;animation:fadeUp 0.5s ease both;font-size:12px;color:var(--p4);font-weight:600}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--p4);position:relative;flex-shrink:0}
+.status-dot::after{content:'';position:absolute;inset:-3px;border-radius:50%;background:var(--p4);animation:rp 2s ease-out infinite}
+@keyframes rp{0%{opacity:0.7;transform:scale(0.8)}100%{opacity:0;transform:scale(2.8)}}
+.toast{position:fixed;bottom:28px;right:28px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#4ade80;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;backdrop-filter:blur(20px);z-index:99999;animation:fadeUp 0.4s ease}
+</style>
+</head>
+<body>
+<div class="tunnel-wrap"><div class="tunnel-img"></div><div class="tunnel-overlay"></div><div class="tunnel-scan"></div></div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="sb-mark">⚡</div><span class="sb-name">OrderPulse</span></div>
+    <div class="sb-sec">Main</div>
+    <a class="nav" onclick="location.href='/'"><span class="nav-i">📊</span><span>Dashboard</span></a>
+    <a class="nav" onclick="location.href='/add-order'"><span class="nav-i">➕</span><span>Add Order</span></a>
+    <a class="nav" onclick="location.href='/orders-returns'"><span class="nav-i">📦</span><span>Orders & Returns</span></a>
+    <a class="nav" onclick="location.href='/reports'"><span class="nav-i">📈</span><span>Reports</span></a>
+    <div class="sb-sec">Intelligence</div>
+    <a class="nav" onclick="location.href='/orderbot'"><span class="nav-i">🤖</span><span>OrderBot AI</span></a>
+    <a class="nav" onclick="location.href='/alerts'"><span class="nav-i">🔔</span><span>Alerts</span><span class="nav-badge" id="sb-n" style="display:none">0</span></a>
+    <div class="sb-foot">
+      <a class="nav on"><span class="nav-i">⚙️</span><span>Settings</span></a>
+      <a class="nav"><span class="nav-i">🚪</span><span>Log out</span></a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">⚙️</span>
+        <div>
+          <div class="top-title">Settings</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:1px">Manage your profile, preferences and system configuration</div>
+        </div>
+      </div>
+      <button class="save-btn" onclick="saveAll()">💾 Save All Changes</button>
+    </div>
+    <div class="content">
+      <div class="ph">
+        <div class="ph-eye">System Configuration</div>
+        <div class="ph-title">Settings & Preferences</div>
+        <div class="ph-sub">Customise OrderPulse for your Alshaya Enterprise workflow</div>
+      </div>
+
+      <div class="status-bar"><div class="status-dot"></div>OrderPulse is running · All systems operational · Last sync: Just now</div>
+
+      <div class="profile-banner">
+        <div class="pb-inner">
+          <div class="pb-avatar" id="pb-avatar" onclick="showToast('💡 Avatar customisation coming soon!')">S<div class="pb-edit">✏️</div></div>
+          <div>
+            <div class="pb-name" id="pb-name-display">Shruthika</div>
+            <div class="pb-role" id="pb-role-display">Intern · Enterprise Solutions</div>
+            <div class="pb-tags">
+              <span class="pb-tag">Alshaya Group</span>
+              <span class="pb-tag green">Active</span>
+              <span class="pb-tag cyan">OrderPulse v1.0</span>
+            </div>
+          </div>
+          <div class="pb-stats">
+            <div class="pb-stat"><div class="pb-stat-val" id="stat-orders">0</div><div class="pb-stat-lbl">Total Orders</div></div>
+            <div class="pb-stat"><div class="pb-stat-val" id="stat-rate" style="color:var(--p4)">0%</div><div class="pb-stat-lbl">Fulfillment</div></div>
+            <div class="pb-stat"><div class="pb-stat-val" id="stat-alerts" style="color:var(--p6)">0</div><div class="pb-stat-lbl">Active Alerts</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+
+        <!-- PROFILE -->
+        <div class="scard sc1" style="animation-delay:0.1s">
+          <div class="card-title"><div class="card-icon ci1">👤</div>Profile Settings</div>
+          <div class="form-row"><label class="form-label">Full Name</label><input class="form-input" id="s-name" type="text" value="Shruthika Shivakumar" oninput="updatePreview()"/></div>
+          <div class="form-row"><label class="form-label">Role / Position</label><input class="form-input" id="s-role" type="text" value="Intern" oninput="updatePreview()"/></div>
+          <div class="form-row"><label class="form-label">Department</label>
+            <select class="form-input" id="s-dept" onchange="updatePreview()">
+              <option selected>Enterprise Solutions</option><option>Supply Chain</option><option>Operations</option><option>Logistics</option><option>Finance</option><option>Technology</option>
+            </select>
+          </div>
+          <div class="form-row"><label class="form-label">Company</label><input class="form-input" id="s-company" type="text" value="Alshaya Group"/></div>
+          <div class="form-row"><label class="form-label">Email</label><input class="form-input" id="s-email" type="email" value="shruthika@alshaya.com"/></div>
+          <div class="form-row"><label class="form-label">Location</label><input class="form-input" id="s-location" type="text" value="Bengaluru, India"/></div>
+        </div>
+
+        <!-- APP PREFERENCES -->
+        <div class="scard sc2" style="animation-delay:0.15s">
+          <div class="card-title"><div class="card-icon ci2">🎨</div>App Preferences</div>
+          <div class="toggle-row"><div><div class="toggle-name">Tunnel Background Animation</div><div class="toggle-desc">Animated neon tunnel background effect</div></div><label class="toggle"><input type="checkbox" id="t-tunnel" checked onchange="applyPrefs()"><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">Sidebar Border Animation</div><div class="toggle-desc">Animated gradient border on sidebar</div></div><label class="toggle"><input type="checkbox" id="t-sidebar" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">Card Hover Effects</div><div class="toggle-desc">3D lift effect when hovering cards</div></div><label class="toggle"><input type="checkbox" id="t-hover" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">Show Welcome Banner</div><div class="toggle-desc">Show "Welcome back, Shruthika" on dashboard</div></div><label class="toggle"><input type="checkbox" id="t-welcome" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">Compact Mode</div><div class="toggle-desc">Reduce spacing for more content density</div></div><label class="toggle"><input type="checkbox" id="t-compact"><span class="toggle-slider"></span></label></div>
+          <div class="form-row" style="margin-top:14px"><label class="form-label">Date Format</label>
+            <select class="form-input" id="s-date"><option>DD/MM/YYYY</option><option>MM/DD/YYYY</option><option>YYYY-MM-DD</option></select>
+          </div>
+          <div class="form-row"><label class="form-label">Currency</label>
+            <select class="form-input" id="s-currency"><option>AED (UAE Dirham)</option><option>SAR (Saudi Riyal)</option><option>KWD (Kuwaiti Dinar)</option><option>INR (Indian Rupee)</option><option>USD (US Dollar)</option></select>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div class="scard sc4" style="animation-delay:0.2s">
+          <div class="card-title"><div class="card-icon ci4">🔔</div>Notification Preferences</div>
+          <div class="toggle-row"><div><div class="toggle-name">Critical Alert Notifications</div><div class="toggle-desc">Notify immediately when order is flagged critical</div></div><label class="toggle"><input type="checkbox" id="n-crit" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">At Risk Warnings</div><div class="toggle-desc">Notify when order approaches delay threshold</div></div><label class="toggle"><input type="checkbox" id="n-risk" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">Delivery Updates</div><div class="toggle-desc">Notify when order is dispatched or delivered</div></div><label class="toggle"><input type="checkbox" id="n-del" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">Daily Summary Report</div><div class="toggle-desc">Receive a summary of all orders every morning</div></div><label class="toggle"><input type="checkbox" id="n-daily"><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">System Sync Notifications</div><div class="toggle-desc">Notify when data sync completes</div></div><label class="toggle"><input type="checkbox" id="n-sync"><span class="toggle-slider"></span></label></div>
+          <div class="form-row" style="margin-top:14px"><label class="form-label">Notification Sound</label>
+            <select class="form-input" id="s-sound"><option>Subtle Ping</option><option>No Sound</option><option>Chime</option><option>Alert Beep</option></select>
+          </div>
+        </div>
+
+        <!-- ORDER SETTINGS -->
+        <div class="scard sc3" style="animation-delay:0.25s">
+          <div class="card-title"><div class="card-icon ci3">📦</div>Order Settings</div>
+          <div class="form-row">
+            <label class="form-label">Default Priority for New Orders</label>
+            <div class="priority-btns">
+              <button class="pbtn" id="pr-low" onclick="setPriority('Low')">🟢 Low</button>
+              <button class="pbtn active-med" id="pr-med" onclick="setPriority('Medium')">🟡 Medium</button>
+              <button class="pbtn" id="pr-high" onclick="setPriority('High')">🔴 High</button>
+            </div>
+          </div>
+          <div class="form-row"><label class="form-label">Default Brand</label>
+            <select class="form-input" id="s-brand"><option value="">No Default</option><option>H&M</option><option>Starbucks</option><option>M.A.C</option><option>Pottery Barn</option><option>Victoria's Secret</option><option>Bath & Body Works</option></select>
+          </div>
+          <div class="form-row"><label class="form-label">Default Stage on Add Order</label>
+            <select class="form-input" id="s-stage"><option>Order Placed</option><option>Warehouse Packing</option><option>Dispatched</option><option>Out for Delivery</option></select>
+          </div>
+          <div class="form-row"><label class="form-label">Orders Per Page</label>
+            <select class="form-input" id="s-perpage"><option>10</option><option selected>25</option><option>50</option><option>100</option></select>
+          </div>
+          <div class="toggle-row" style="margin-top:8px"><div><div class="toggle-name">Auto-calculate Status</div><div class="toggle-desc">Automatically set On Track / At Risk / Delayed based on time</div></div><label class="toggle"><input type="checkbox" id="o-auto" checked><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><div><div class="toggle-name">Show Delivered Orders in Dashboard</div><div class="toggle-desc">Include delivered orders in main dashboard table</div></div><label class="toggle"><input type="checkbox" id="o-delivered" checked><span class="toggle-slider"></span></label></div>
+        </div>
+
+        <!-- DELAY THRESHOLDS -->
+        <div class="scard sc5 settings-full" style="animation-delay:0.3s">
+          <div class="card-title"><div class="card-icon ci5">⏱️</div>Delay Thresholds — When to Flag Orders</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--p5);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px">⚠️ AT RISK Threshold (hours)</div>
+              <div class="slider-row"><div class="slider-top"><span class="slider-label">Order Placed</span><span class="slider-val warn" id="rv-op">12h</span></div><input type="range" min="4" max="48" value="12" oninput="updSlider('rv-op',this.value,'h')"><div class="slider-hint"><span>4h</span><span>48h</span></div></div>
+              <div class="slider-row"><div class="slider-top"><span class="slider-label">Warehouse Packing</span><span class="slider-val warn" id="rv-wp">24h</span></div><input type="range" min="4" max="72" value="24" oninput="updSlider('rv-wp',this.value,'h')"><div class="slider-hint"><span>4h</span><span>72h</span></div></div>
+              <div class="slider-row"><div class="slider-top"><span class="slider-label">Dispatched</span><span class="slider-val warn" id="rv-dp">36h</span></div><input type="range" min="12" max="96" value="36" oninput="updSlider('rv-dp',this.value,'h')"><div class="slider-hint"><span>12h</span><span>96h</span></div></div>
+              <div class="slider-row"><div class="slider-top"><span class="slider-label">Out for Delivery</span><span class="slider-val warn" id="rv-ofd">12h</span></div><input type="range" min="2" max="24" value="12" oninput="updSlider('rv-ofd',this.value,'h')"><div class="slider-hint"><span>2h</span><span>24h</span></div></div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--p6);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px">🚨 DELAYED Threshold (hours)</div>
+              <div class="slider-row"><div class="slider-top"><span class="slider-label">Order Placed</span><span class="slider-val crit" id="dv-op">24h</span></div><input type="range" min="8" max="72" value="24" oninput="updSlider('dv-op',this.value,'h')"><div class="slider-hint"><span>8h</span><span>72h</span></div></div>
+              <div class="slider-row"><div class="slider-top"><span class="slider-label">Warehouse Packing</span><span class="slider-val crit" id="dv-wp">48h</span></div><input type="range" min="12" max="120" value="48" oninput="updSlider('dv-wp',this.value,'h')"><div class="slider-hint"><span>12h</span><span>120h</span></div></div>
+              <div class="slider-row"><div class="slider-top"><span class="slider-label">Dispatched</span><span class="slider-val crit" id="dv-dp">72h</span></div><input type="range" min="24" max="168" value="72" oninput="updSlider('dv-dp',this.value,'h')"><div class="slider-hint"><span>24h</span><span>168h</span></div></div>
+              <div class="slider-row"><div class="slider-top"><span class="slider-label">Out for Delivery</span><span class="slider-val crit" id="dv-ofd">24h</span></div><input type="range" min="4" max="48" value="24" oninput="updSlider('dv-ofd',this.value,'h')"><div class="slider-hint"><span>4h</span><span>48h</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABOUT -->
+        <div class="scard sc6 settings-full" style="animation-delay:0.35s">
+          <div class="card-title"><div class="card-icon ci6">⚡</div>About OrderPulse</div>
+          <div class="about-inner">
+            <div class="about-logo">⚡</div>
+            <div style="flex:1">
+              <div class="about-name">OrderPulse</div>
+              <div class="about-ver">Version 1.0.0 · Build 2026</div>
+              <div class="about-desc">AI-powered e-commerce order delay tracker built for Alshaya Enterprises. Real-time monitoring, intelligent alerts, and offline AI analysis using rule-based intelligence.</div>
+              <div class="about-chips">
+                <span class="chip">Python/Flask</span><span class="chip">SQLite</span><span class="chip">Chart.js</span><span class="chip">Space Grotesk</span><span class="chip">Offline AI</span><span class="chip">OrderBot AI</span><span class="chip">AlertBot AI</span>
+              </div>
+            </div>
+            <div class="about-right">
+              <div class="built-by">Built by</div>
+              <div class="built-name">Shruthika</div>
+              <div class="built-org">Alshaya Enterprises</div>
+              <div class="built-org" style="color:var(--text3)">Enterprise Solutions Dept.</div>
+              <div class="built-org" style="margin-top:6px;font-size:10px;color:var(--text3)">Internship Capstone · 2026</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DANGER ZONE -->
+        <div class="scard sc5 settings-full" style="animation-delay:0.4s">
+          <div class="card-title"><div class="card-icon ci5">⚠️</div>Danger Zone</div>
+          <div class="danger-row"><div><div class="danger-name">Reset All Settings</div><div class="danger-desc">Restore all settings to their default values</div></div><button class="danger-btn" onclick="resetSettings()">↺ Reset Defaults</button></div>
+          <div class="danger-row"><div><div class="danger-name">Export All Data</div><div class="danger-desc">Download a full CSV export of all orders</div></div><button class="danger-btn" onclick="exportAll()">⬇️ Export All Data</button></div>
+          <div class="danger-row"><div><div class="danger-name">Clear All Orders</div><div class="danger-desc">Permanently delete all orders from the database. Cannot be undone.</div></div><button class="danger-btn" onclick="clearOrders()">🗑️ Clear All Orders</button></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allOrders=[];
+let defaultPriority='Medium';
+
+function updSlider(id,val,unit){document.getElementById(id).textContent=val+unit}
+
+function updatePreview(){
+  const name=document.getElementById('s-name').value||'User';
+  const role=document.getElementById('s-role').value||'Intern';
+  const dept=document.getElementById('s-dept').value||'Enterprise Solutions';
+  document.getElementById('pb-name-display').textContent=name.split(' ')[0];
+  document.getElementById('pb-role-display').textContent=`${role} · ${dept}`;
+  const av=document.getElementById('pb-avatar');
+  av.childNodes[0].textContent=name.charAt(0).toUpperCase();
+}
+
+function setPriority(p){
+  defaultPriority=p;
+  document.getElementById('pr-low').className='pbtn';
+  document.getElementById('pr-med').className='pbtn';
+  document.getElementById('pr-high').className='pbtn';
+  if(p==='Low')document.getElementById('pr-low').className='pbtn active-low';
+  if(p==='Medium')document.getElementById('pr-med').className='pbtn active-med';
+  if(p==='High')document.getElementById('pr-high').className='pbtn active-high';
+}
+
+function applyPrefs(){
+  const tunnel=document.getElementById('t-tunnel').checked;
+  document.querySelector('.tunnel-img').style.animationPlayState=tunnel?'running':'paused';
+  document.querySelector('.tunnel-img').style.opacity=tunnel?'1':'0.2';
+}
+
+function saveAll(){
+  const s={
+    name:document.getElementById('s-name').value,
+    role:document.getElementById('s-role').value,
+    dept:document.getElementById('s-dept').value,
+    company:document.getElementById('s-company').value,
+    email:document.getElementById('s-email').value,
+    location:document.getElementById('s-location').value,
+    priority:defaultPriority,
+    currency:document.getElementById('s-currency').value,
+    dateFormat:document.getElementById('s-date').value,
+    brand:document.getElementById('s-brand').value,
+    stage:document.getElementById('s-stage').value,
+    perPage:document.getElementById('s-perpage').value,
+  };
+  localStorage.setItem('orderpulse_settings',JSON.stringify(s));
+  showToast('✅ All settings saved successfully!');
+  updatePreview();
+}
+
+function loadSaved(){
+  try{
+    const s=JSON.parse(localStorage.getItem('orderpulse_settings')||'{}');
+    if(s.name)document.getElementById('s-name').value=s.name;
+    if(s.role)document.getElementById('s-role').value=s.role;
+    if(s.email)document.getElementById('s-email').value=s.email;
+    if(s.location)document.getElementById('s-location').value=s.location;
+    if(s.company)document.getElementById('s-company').value=s.company;
+    if(s.priority)setPriority(s.priority);
+    if(s.currency)document.getElementById('s-currency').value=s.currency;
+    updatePreview();
+  }catch(e){}
+}
+
+function resetSettings(){
+  if(!confirm('Reset all settings to defaults?'))return;
+  localStorage.removeItem('orderpulse_settings');
+  document.getElementById('s-name').value='Shruthika Shivakumar';
+  document.getElementById('s-role').value='Intern';
+  document.getElementById('s-email').value='shruthika@alshaya.com';
+  document.getElementById('s-location').value='Bengaluru, India';
+  setPriority('Medium');
+  updatePreview();
+  showToast('✅ Settings reset to defaults');
+}
+
+function exportAll(){
+  if(!allOrders.length){showToast('❌ No orders to export!');return}
+  const h=['Order ID','Customer','Product','Brand','Stage','Status','Priority','Notes','Order Date'];
+  const rows=allOrders.map(o=>[o.order_id,o.customer_name,o.product_name,o.brand||'',o.current_stage,o.status,o.priority||'Medium',(o.notes||'').replace(/,/g,' '),o.created_at||'']);
+  const csv=[h,...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`OrderPulse_FullExport_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();URL.revokeObjectURL(url);
+  showToast('✅ Full data exported!');
+}
+
+async function clearOrders(){
+  if(!confirm('⚠️ Permanently delete ALL orders? This cannot be undone.'))return;
+  if(!confirm('Final confirmation — delete everything?'))return;
+  try{
+    for(const o of allOrders){await fetch(`/delete-order/${o.id}`,{method:'DELETE'})}
+    allOrders=[];
+    document.getElementById('stat-orders').textContent='0';
+    document.getElementById('stat-rate').textContent='0%';
+    document.getElementById('stat-alerts').textContent='0';
+    showToast('✅ All orders cleared');
+  }catch(e){showToast('❌ Error clearing orders')}
+}
+
+function showToast(msg){
+  const t=document.createElement('div');t.className='toast';
+  if(msg.includes('❌'))t.style.cssText='background:rgba(244,63,94,0.15);border-color:rgba(244,63,94,0.3);color:#f87171';
+  t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+
+async function load(){
+  try{
+    const res=await fetch('/orders');allOrders=await res.json();
+    document.getElementById('stat-orders').textContent=allOrders.length;
+    const onTrack=allOrders.filter(o=>o.status==='On Track').length;
+    const rate=allOrders.length>0?Math.round((onTrack/allOrders.length)*100):0;
+    document.getElementById('stat-rate').textContent=rate+'%';
+    const delayed=allOrders.filter(o=>o.status==='Delayed').length;
+    const atRisk=allOrders.filter(o=>o.status==='At Risk').length;
+    document.getElementById('stat-alerts').textContent=delayed+atRisk;
+    if(delayed>0){document.getElementById('sb-n').textContent=delayed;document.getElementById('sb-n').style.display='block';}
+  }catch(e){console.error(e)}
+}
+
+loadSaved();
+load();
+</script>
+</body>
+</html>

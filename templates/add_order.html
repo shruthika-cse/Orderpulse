@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrderPulse — Add Order</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--p1:#a855f7;--p2:#ec4899;--p3:#06b6d4;--p4:#10b981;--p5:#f59e0b;--p6:#f43f5e;--border:rgba(168,85,247,0.15);--text:#f0f0ff;--text2:#c4c4e0;--text3:#6060a0;}
+html,body{height:100%;font-family:'Space Grotesk',sans-serif;color:var(--text);overflow:hidden;background:#04040a}
+.tunnel-wrap{position:fixed;inset:0;z-index:0;overflow:hidden}
+.tunnel-img{position:absolute;inset:-5%;width:110%;height:110%;background:url('/static/bg.jpg') center center / cover no-repeat;animation:tunnelZoom 14s ease-in-out infinite alternate;transform-origin:center center}
+@keyframes tunnelZoom{0%{transform:scale(1.0);filter:brightness(0.55) saturate(1.6) contrast(1.15)}50%{transform:scale(1.15);filter:brightness(0.65) saturate(2.0) contrast(1.2) hue-rotate(6deg)}100%{transform:scale(1.08);filter:brightness(0.6) saturate(1.8) contrast(1.18) hue-rotate(-4deg)}}
+.tunnel-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(4,4,10,0.55) 0%,rgba(4,4,10,0.0) 25%,rgba(4,4,10,0.0) 75%,rgba(4,4,10,0.55) 100%),linear-gradient(to bottom,rgba(4,4,10,0.45) 0%,rgba(4,4,10,0.0) 15%,rgba(4,4,10,0.0) 85%,rgba(4,4,10,0.55) 100%)}
+.tunnel-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.03) 3px,rgba(0,0,0,0.03) 4px);pointer-events:none}
+.app{display:flex;height:100vh;position:relative;z-index:2}
+.sidebar{width:220px;min-width:220px;background:rgba(4,4,10,0.68);border-right:1px solid var(--border);backdrop-filter:blur(50px);display:flex;flex-direction:column;padding:20px 0;position:relative;overflow:hidden;animation:sideIn 0.7s cubic-bezier(0.22,1,0.36,1) 0.5s both}
+@keyframes sideIn{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:300%;background:linear-gradient(180deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:borderScroll 4s linear infinite}
+@keyframes borderScroll{from{transform:translateY(-66%)}to{transform:translateY(0%)}}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 16px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.sb-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:flex;align-items:center;justify-content:center;font-size:17px;position:relative}
+.sb-mark::after{content:'';position:absolute;inset:-2px;border-radius:11px;background:linear-gradient(135deg,var(--p1),var(--p2));z-index:-1;filter:blur(10px);animation:markGlow 3s ease-in-out infinite alternate}
+@keyframes markGlow{from{opacity:0.3}to{opacity:0.8}}
+.sb-name{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;background:linear-gradient(90deg,#fff,var(--p1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sb-sec{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 16px;margin-bottom:5px;margin-top:8px}
+.nav{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:1px 8px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all 0.25s;position:relative;text-decoration:none;overflow:hidden}
+.nav::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--p1),var(--p2));opacity:0;transition:opacity 0.25s;border-radius:9px}
+.nav:hover{color:#fff}.nav:hover::before{opacity:0.15}
+.nav.on{color:#fff}.nav.on::before{opacity:0.2}
+.nav.on::after{content:'';position:absolute;left:0;top:20%;height:60%;width:2.5px;background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:0 3px 3px 0}
+.nav-i{font-size:15px;width:20px;text-align:center;position:relative;z-index:1}
+.nav span{position:relative;z-index:1}
+.sb-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;background:rgba(4,4,10,0.68);backdrop-filter:blur(50px);border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;position:relative;overflow:hidden}
+.top::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--p1),var(--p2),var(--p3),transparent);animation:topBorder 3s linear infinite;background-size:200%}
+@keyframes topBorder{from{background-position:0%}to{background-position:200%}}
+.top-left{display:flex;align-items:center;gap:12px}
+.back-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9px;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;text-decoration:none}
+.back-btn:hover{background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.4);color:var(--p1)}
+.top-title{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:#fff}
+.abtn{display:flex;align-items:center;gap:7px;padding:8px 18px;border-radius:9px;border:none;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:#fff;cursor:pointer;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--p1),var(--p2));transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 24px rgba(168,85,247,0.45)}
+.abtn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(168,85,247,0.65)}
+.content{flex:1;overflow-y:auto;padding:32px;display:flex;align-items:flex-start;justify-content:center}
+.content::-webkit-scrollbar{width:3px}
+.content::-webkit-scrollbar-thumb{background:rgba(168,85,247,0.4);border-radius:3px}
+.form-card{background:rgba(4,4,10,0.78);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:660px;backdrop-filter:blur(40px);animation:cardIn 0.6s cubic-bezier(0.22,1,0.36,1) 0.3s both;position:relative;overflow:hidden}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.form-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3))}
+.form-eye{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;color:var(--p1);margin-bottom:8px}
+.form-title{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:#fff;margin-bottom:6px}
+.form-sub{font-size:13px;color:var(--text2);margin-bottom:28px}
+.sec-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:14px;margin-top:4px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.form-group{display:flex;flex-direction:column;gap:8px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:0.8px;text-transform:uppercase}
+.req{color:var(--p6)}
+.form-input{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:14px;outline:none;transition:all 0.25s;width:100%}
+.form-input:focus{border-color:rgba(168,85,247,0.6);box-shadow:0 0 0 3px rgba(168,85,247,0.08),0 0 20px rgba(168,85,247,0.12);background:rgba(168,85,247,0.04)}
+.form-input::placeholder{color:var(--text3)}
+.form-input option{background:#0c0c1a;color:var(--text)}
+textarea.form-input{resize:none;min-height:80px;line-height:1.5}
+.priority-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px}
+.pbtn{padding:12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;text-align:center}
+.pbtn:hover{border-color:rgba(168,85,247,0.3);background:rgba(168,85,247,0.06)}
+.pbtn.sel-low{border-color:var(--p4);background:rgba(16,185,129,0.1);color:var(--p4)}
+.pbtn.sel-med{border-color:var(--p5);background:rgba(245,158,11,0.1);color:var(--p5)}
+.pbtn.sel-high{border-color:var(--p6);background:rgba(244,63,94,0.1);color:var(--p6)}
+.submit-btn{width:100%;padding:14px;border-radius:12px;border:none;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--p1),var(--p2));box-shadow:0 4px 24px rgba(168,85,247,0.45);transition:all 0.25s;position:relative;overflow:hidden;margin-top:20px}
+.submit-btn::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);transform:skewX(-20deg);animation:sh 3s ease-in-out infinite}
+@keyframes sh{0%,60%,100%{left:-100%}30%{left:140%}}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(168,85,247,0.65)}
+.success-msg{display:none;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:10px;padding:16px 20px;color:var(--p4);font-size:14px;font-weight:600;margin-top:16px;text-align:center}
+.err-msg{display:none;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);border-radius:10px;padding:16px 20px;color:var(--p6);font-size:13px;font-weight:500;margin-top:16px;text-align:center}
+</style>
+</head>
+<body>
+<div class="tunnel-wrap"><div class="tunnel-img"></div><div class="tunnel-overlay"></div><div class="tunnel-scan"></div></div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="sb-mark">⚡</div><span class="sb-name">OrderPulse</span></div>
+    <div class="sb-sec">Main</div>
+    <a class="nav" onclick="window.location.href='/'"><span class="nav-i">📊</span><span>Dashboard</span></a>
+    <a class="nav on"><span class="nav-i">➕</span><span>Add Order</span></a>
+    <a class="nav"><span class="nav-i">📦</span><span>All Orders</span></a>
+    <a class="nav"><span class="nav-i">📈</span><span>Reports</span></a>
+    <div class="sb-sec">Intelligence</div>
+    <a class="nav"><span class="nav-i">🤖</span><span>Copilot AI</span></a>
+    <a class="nav"><span class="nav-i">🔔</span><span>Alerts</span></a>
+    <div class="sb-foot">
+      <a class="nav"><span class="nav-i">⚙️</span><span>Settings</span></a>
+      <a class="nav"><span class="nav-i">🚪</span><span>Log out</span></a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div class="top-left">
+        <a class="back-btn" onclick="window.location.href='/'">← Back</a>
+        <span class="top-title">Add New Order</span>
+      </div>
+      <button class="abtn" onclick="window.location.href='/'">📊 Dashboard</button>
+    </div>
+    <div class="content">
+      <div class="form-card">
+        <div class="form-eye">New Entry · OrderPulse</div>
+        <div class="form-title">Add New Order</div>
+        <div class="form-sub">Register a new e-commerce order into the system</div>
+
+        <div class="sec-title">📦 Order Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Order ID <span class="req">*</span></label>
+            <input class="form-input" id="order_id" type="text" placeholder="e.g. ORD-001"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Order Date <span class="req">*</span></label>
+            <input class="form-input" id="order_date" type="date"/>
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Product Name <span class="req">*</span></label>
+            <input class="form-input" id="product_name" type="text" placeholder="e.g. H&M Summer Dress — Size M — Blue"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Brand / Store</label>
+            <select class="form-input" id="brand">
+              <option value="">Select brand...</option>
+              <option value="H&M">H&M</option>
+              <option value="Starbucks">Starbucks</option>
+              <option value="M.A.C">M.A.C</option>
+              <option value="Pottery Barn">Pottery Barn</option>
+              <option value="Victoria's Secret">Victoria's Secret</option>
+              <option value="Bath & Body Works">Bath & Body Works</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Stage <span class="req">*</span></label>
+            <select class="form-input" id="current_stage">
+              <option value="">Select stage...</option>
+              <option value="Order Placed">Order Placed</option>
+              <option value="Warehouse Packing">Warehouse Packing</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sec-title">👤 Customer Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Customer Name <span class="req">*</span></label>
+            <input class="form-input" id="customer_name" type="text" placeholder="e.g. Sarah Ahmed"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Customer Phone</label>
+            <input class="form-input" id="customer_phone" type="text" placeholder="e.g. +971 50 123 4567"/>
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Delivery Address</label>
+            <input class="form-input" id="address" type="text" placeholder="e.g. Dubai Marina, Building 5, Apt 12"/>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sec-title">🎯 Priority Level</div>
+        <div class="priority-grid">
+          <button class="pbtn sel-low" id="p-low" onclick="selectPriority('Low')">🟢 Low</button>
+          <button class="pbtn" id="p-med" onclick="selectPriority('Medium')">🟡 Medium</button>
+          <button class="pbtn" id="p-high" onclick="selectPriority('High')">🔴 High</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sec-title">📝 Notes</div>
+        <div class="form-group">
+          <label class="form-label">Order Notes <span style="color:var(--text3)">optional</span></label>
+          <textarea class="form-input" id="notes" placeholder="Special instructions, customer requests, or anything relevant..."></textarea>
+        </div>
+
+        <button class="submit-btn" onclick="submitOrder()">⚡ Add Order to System</button>
+        <div class="success-msg" id="success-msg">✅ Order added! Redirecting to dashboard...</div>
+        <div class="err-msg" id="err-msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('order_date').value=new Date().toISOString().split('T')[0];
+let selectedPriority='Low';
+function selectPriority(p){
+  selectedPriority=p;
+  document.getElementById('p-low').className='pbtn';
+  document.getElementById('p-med').className='pbtn';
+  document.getElementById('p-high').className='pbtn';
+  if(p==='Low')document.getElementById('p-low').className='pbtn sel-low';
+  else if(p==='Medium')document.getElementById('p-med').className='pbtn sel-med';
+  else document.getElementById('p-high').className='pbtn sel-high';
+}
+async function submitOrder(){
+  const order_id=document.getElementById('order_id').value.trim();
+  const product_name=document.getElementById('product_name').value.trim();
+  const current_stage=document.getElementById('current_stage').value;
+  const customer_name=document.getElementById('customer_name').value.trim();
+  const order_date=document.getElementById('order_date').value;
+  const brand=document.getElementById('brand').value;
+  const customer_phone=document.getElementById('customer_phone').value.trim();
+  const address=document.getElementById('address').value.trim();
+  const notes=document.getElementById('notes').value.trim();
+
+  if(!order_id){showErr('Order ID is required!');return}
+  if(!product_name){showErr('Product Name is required!');return}
+  if(!current_stage){showErr('Please select a Current Stage!');return}
+  if(!customer_name){showErr('Customer Name is required!');return}
+
+  const payload={order_id,customer_name,product_name,current_stage,brand,notes,priority:selectedPriority,customer_phone,address,order_date};
+
+  try{
+    const res=await fetch('/add-order',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    if(!res.ok){
+      const errText=await res.text();
+      showErr('Server error '+res.status+': '+errText);
+      return;
+    }
+    const data=await res.json();
+    if(data.message){
+      document.getElementById('success-msg').style.display='block';
+      document.getElementById('err-msg').style.display='none';
+      setTimeout(()=>window.location.href='/',1800);
+    } else {
+      showErr('Unexpected response: '+JSON.stringify(data));
+    }
+  }catch(e){
+    showErr('Network error: '+e.message);
+  }
+}
+
+function showErr(msg){
+  const el=document.getElementById('err-msg');
+  el.textContent='❌ '+msg;
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none',5000);
+}
+</script>
+</body>
+</html>
+
